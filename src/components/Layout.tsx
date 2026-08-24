@@ -6,7 +6,7 @@ import { money } from '../lib/utils'
 import { supabase } from '../lib/supabase'
 import { EMPTY_STORE, telUrl, type Store } from '../lib/store'
 import { IconBag, IconClose, IconMenu, IconPhone, Placeholder } from './ui'
-import Socials from './Socials'
+import Socials, { FollowBand, WhatsappFloat } from './Socials'
 
 const DEFAULTS: Store = {
   ...EMPTY_STORE,
@@ -83,6 +83,7 @@ export default function Layout() {
             <Link to="/livraison">{t('f.delivery')}</Link>
             <Link to="/atelier">{t('nav.about')}</Link>
             <Link to="/contact">{t('nav.contact')}</Link>
+            <Socials store={store} size="inline" />
           </nav>
         )}
       </header>
@@ -92,6 +93,8 @@ export default function Layout() {
       </main>
 
       <CartDrawer />
+      <WhatsappFloat store={store} />
+      <FollowBand store={store} />
 
       <footer className="footer">
         <div className="wrap">

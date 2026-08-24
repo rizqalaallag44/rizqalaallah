@@ -223,7 +223,7 @@ html[dir='rtl'] .nav a { letter-spacing: 0; text-transform: none; font-size: 15p
 .hero {
   background: var(--iron);
   color: var(--parchment);
-  padding: 54px 0 60px;
+  padding: 44px 0 50px;
   position: relative;
   overflow: hidden;
 }
@@ -232,14 +232,19 @@ html[dir='rtl'] .nav a { letter-spacing: 0; text-transform: none; font-size: 15p
   background: repeating-linear-gradient(90deg, var(--brass) 0 10px, transparent 10px 18px);
 }
 .hero-grid {
-  display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center;
+  display: grid; grid-template-columns: 1.08fr .92fr; gap: 44px; align-items: center;
 }
 .hero-sign {
-  padding: 14px;
+  padding: 12px;
   border: 1px dashed rgba(169, 138, 92, .55);
   background: rgba(246, 239, 227, .04);
+  max-width: 400px;
+  margin-inline-start: auto;
+  align-self: center;
 }
-.hero-sign img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+/* The sign is a square illustration: let it size itself. Forcing a ratio and
+   cropping with object-fit turned it into a tall strip. */
+.hero-sign img { width: 100%; height: auto; display: block; }
 .hero h1 {
   font-size: clamp(38px, 6.4vw, 68px);
   font-weight: 500;
@@ -265,16 +270,18 @@ html[dir='rtl'] .nav a { letter-spacing: 0; text-transform: none; font-size: 15p
 html[dir='rtl'] .hero-mark span { letter-spacing: 0; }
 
 @media (max-width: 860px) {
-  .hero { padding: 30px 0 38px; }
-  .hero-grid { grid-template-columns: 1fr; gap: 26px; }
+  .hero { padding: 24px 0 34px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 20px; }
   .hero-copy { order: 2; }
-  /* The sign is a brand mark on a phone, not a billboard: cap it so the
-     headline and the CTA are both above the fold. */
-  .hero-sign { order: 1; padding: 7px; max-width: 190px; margin-inline: auto; }
-  .hero p { font-size: 15.5px; }
+  /* On a phone the sign is a logo mark, not a billboard: the headline and the
+     first button have to be reachable without scrolling. */
+  .hero-sign { order: 1; padding: 6px; max-width: 168px; margin-inline: auto; }
+  .hero h1 { margin: 10px 0 14px; }
+  .hero p { font-size: 15.5px; margin-bottom: 22px; }
+  .hero-marks { margin-top: 26px; padding-top: 16px; gap: 18px 26px; }
 }
 @media (max-width: 380px) {
-  .hero-sign { max-width: 150px; }
+  .hero-sign { max-width: 140px; }
 }
 
 /* ============================================================
@@ -583,6 +590,55 @@ html[dir='rtl'] .footer h4 { letter-spacing: 0; }
 }
 .contact-lines a:hover { border-color: var(--brass); background: var(--parch-2); }
 .contact-lines .lbl { color: var(--muted); font-weight: 400; font-size: 13px; margin-inline-start: auto; }
+
+/* ============================================================
+   Follow band — a stitched strip between the page and the footer
+   ============================================================ */
+.follow-band {
+  background: var(--iron-2);
+  color: var(--parchment);
+  padding: 30px 0;
+  position: relative;
+}
+.follow-band::before {
+  content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px;
+  background: repeating-linear-gradient(90deg, var(--brass) 0 10px, transparent 10px 18px);
+}
+.follow-band-in {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 22px; flex-wrap: wrap;
+}
+.follow-band h3 { font-size: clamp(21px, 3vw, 29px); font-weight: 500; }
+.follow-band p { margin: 6px 0 0; color: var(--brass-lite); font-size: 14.5px; }
+@media (max-width: 640px) {
+  .follow-band { padding: 24px 0; text-align: center; }
+  .follow-band-in { justify-content: center; }
+  .socials-lg { justify-content: center; }
+}
+
+.socials-lg a { width: 52px; height: 52px; }
+.socials-lg svg { width: 22px; height: 22px; }
+
+.socials-inline { gap: 8px; padding: 14px 0 4px; }
+.socials-inline a { width: 38px; height: 38px; }
+
+/* floating WhatsApp — the fastest way an Algerian customer asks a question */
+.wa-float {
+  position: fixed; z-index: 58;
+  inset-inline-end: 16px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--ink); color: var(--parchment);
+  border: 1px solid var(--brass);
+  box-shadow: 0 6px 20px -6px rgba(20, 17, 12, .55);
+  transition: background .18s ease, transform .18s ease;
+}
+.wa-float:hover { background: var(--brass); transform: translateY(-2px); }
+.wa-float svg { width: 25px; height: 25px; }
+/* clear the sticky buy bar on product pages */
+@media (max-width: 900px) { .wa-float { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+@media print { .wa-float, .follow-band { display: none; } }
 
 .footer-bottom {
   margin-top: 32px; padding-top: 18px; border-top: 1px dashed rgba(169, 138, 92, .35);
