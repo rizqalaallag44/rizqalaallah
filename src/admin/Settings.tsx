@@ -1,19 +1,12 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { dt, isPhone, digits } from '../lib/utils'
+import { EMPTY_STORE, facebookUrl, instagramUrl, tiktokUrl, whatsappUrl, type Store } from '../lib/store'
 import { useToast } from '../components/ui'
-
-type Store = {
-  phone: string
-  instagram: string
-  facebook: string
-  announcement_fr: string
-  announcement_ar: string
-}
 
 type Blocked = { phone: string; reason: string; created_at: string }
 
-const EMPTY: Store = { phone: '', instagram: '', facebook: '', announcement_fr: '', announcement_ar: '' }
+const EMPTY = EMPTY_STORE
 
 export default function Settings() {
   const toast = useToast()
@@ -77,17 +70,38 @@ export default function Settings() {
         <p className="hint" style={{ marginTop: 0, marginBottom: 18 }}>Affiché dans l’en-tête, le pied de page et la page Contact.</p>
 
         <div className="two">
-          <label className="field"><span>Téléphone affiché</span>
+          <label className="field"><span>Téléphone principal</span>
             <input value={store.phone} placeholder="0555 00 00 00" onChange={(e) => set('phone', e.target.value)} />
           </label>
-          <label className="field"><span>Lien Instagram</span>
-            <input value={store.instagram} placeholder="https://instagram.com/…" onChange={(e) => set('instagram', e.target.value)} />
+          <label className="field"><span>Second téléphone</span>
+            <input value={store.phone2} placeholder="0770 00 00 00" onChange={(e) => set('phone2', e.target.value)} />
           </label>
         </div>
 
-        <label className="field"><span>Lien Facebook</span>
-          <input value={store.facebook} placeholder="https://facebook.com/…" onChange={(e) => set('facebook', e.target.value)} />
+        <label className="field"><span>WhatsApp</span>
+          <input value={store.whatsapp} placeholder="0555 00 00 00" onChange={(e) => set('whatsapp', e.target.value)} />
+          <Preview value={store.whatsapp} url={whatsappUrl(store.whatsapp)} hint="Numéro local : le lien wa.me est construit tout seul." />
         </label>
+
+        <div className="two">
+          <label className="field"><span>Facebook</span>
+            <input value={store.facebook} placeholder="rizqalaallah" onChange={(e) => set('facebook', e.target.value)} />
+            <Preview value={store.facebook} url={facebookUrl(store.facebook)} hint="Nom de page ou lien complet." />
+          </label>
+          <label className="field"><span>Instagram</span>
+            <input value={store.instagram} placeholder="@rizqalaallah" onChange={(e) => set('instagram', e.target.value)} />
+            <Preview value={store.instagram} url={instagramUrl(store.instagram)} hint="Pseudo ou lien complet." />
+          </label>
+        </div>
+
+        <label className="field"><span>TikTok</span>
+          <input value={store.tiktok} placeholder="@rizqalaallah" onChange={(e) => set('tiktok', e.target.value)} />
+          <Preview value={store.tiktok} url={tiktokUrl(store.tiktok)} hint="Pseudo ou lien complet." />
+        </label>
+
+        <p className="hint" style={{ marginTop: -4 }}>
+          Laissez vide ce que vous n’avez pas : seuls les réseaux remplis apparaissent sur le site.
+        </p>
 
         <div className="two">
           <label className="field"><span>Bandeau d’annonce (français)</span>
@@ -149,5 +163,16 @@ export default function Settings() {
 
       {toast.node}
     </>
+  )
+}
+
+/** Shows the owner exactly where a handle will send their customers. */
+function Preview({ value, url, hint }: { value: string; url: string; hint: string }) {
+  if (!value.trim()) return <span className="hint">{hint}</span>
+  if (!url) return <span className="err">Lien invalide.</span>
+  return (
+    <span className="hint">
+      → <a href={url} target="_blank" rel="noreferrer noopener" style={{ textDecoration: 'underline' }} dir="ltr">{url}</a>
+    </span>
   )
 }

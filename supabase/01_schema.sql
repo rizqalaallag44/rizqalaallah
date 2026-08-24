@@ -175,8 +175,11 @@ create table if not exists public.settings (
 insert into public.settings (key, value) values
   ('store', jsonb_build_object(
       'phone', '0555 00 00 00',
+      'phone2', '',
+      'whatsapp', '',
       'instagram', '',
       'facebook', '',
+      'tiktok', '',
       'announcement_fr', 'Livraison partout en Algérie — paiement à la livraison',
       'announcement_ar', 'التوصيل إلى جميع ولايات الوطن — الدفع عند الاستلام'
   )),

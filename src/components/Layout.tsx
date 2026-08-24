@@ -4,20 +4,12 @@ import { pick, useI18n } from '../lib/i18n'
 import { useCart } from '../lib/cart'
 import { money } from '../lib/utils'
 import { supabase } from '../lib/supabase'
-import { IconBag, IconClose, IconMenu, Placeholder } from './ui'
+import { EMPTY_STORE, telUrl, type Store } from '../lib/store'
+import { IconBag, IconClose, IconMenu, IconPhone, Placeholder } from './ui'
+import Socials from './Socials'
 
-type StoreSettings = {
-  phone: string
-  instagram: string
-  facebook: string
-  announcement_fr: string
-  announcement_ar: string
-}
-
-const DEFAULTS: StoreSettings = {
-  phone: '',
-  instagram: '',
-  facebook: '',
+const DEFAULTS: Store = {
+  ...EMPTY_STORE,
   announcement_fr: 'Livraison partout en Algérie — paiement à la livraison',
   announcement_ar: 'التوصيل إلى جميع ولايات الوطن — الدفع عند الاستلام',
 }
@@ -27,7 +19,7 @@ export default function Layout() {
   const cart = useCart()
   const loc = useLocation()
   const [menu, setMenu] = useState(false)
-  const [store, setStore] = useState<StoreSettings>(DEFAULTS)
+  const [store, setStore] = useState<Store>(DEFAULTS)
 
   useEffect(() => {
     supabase
@@ -36,7 +28,7 @@ export default function Layout() {
       .eq('key', 'store')
       .maybeSingle()
       .then(({ data }) => {
-        if (data?.value) setStore({ ...DEFAULTS, ...(data.value as Partial<StoreSettings>) })
+        if (data?.value) setStore({ ...DEFAULTS, ...(data.value as Partial<Store>) })
       })
   }, [])
 
@@ -103,7 +95,7 @@ export default function Layout() {
 
       <footer className="footer">
         <div className="wrap">
-          <div className="footer-grid">
+          <div className="footer-grid footer-grid-4">
             <div>
               <h4>{t('f.about')}</h4>
               <p style={{ margin: 0, fontSize: 14, maxWidth: '42ch' }}>{t('f.aboutText')}</p>
@@ -120,11 +112,24 @@ export default function Layout() {
             <div>
               <h4>{t('f.help')}</h4>
               <ul>
-                {store.phone && <li><a href={`tel:${store.phone.replace(/\s/g, '')}`}>{store.phone}</a></li>}
-                {store.instagram && <li><a href={store.instagram} target="_blank" rel="noreferrer noopener">Instagram</a></li>}
-                {store.facebook && <li><a href={store.facebook} target="_blank" rel="noreferrer noopener">Facebook</a></li>}
+                {store.phone && (
+                  <li style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <IconPhone /> <a href={telUrl(store.phone)} dir="ltr">{store.phone}</a>
+                  </li>
+                )}
+                {store.phone2 && (
+                  <li style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <IconPhone /> <a href={telUrl(store.phone2)} dir="ltr">{store.phone2}</a>
+                  </li>
+                )}
+                <li><Link to="/contact">{t('nav.contact')}</Link></li>
                 <li>{t('f.cod')}</li>
               </ul>
+            </div>
+
+            <div>
+              <h4>{t('f.follow')}</h4>
+              <Socials store={store} />
             </div>
           </div>
           <div className="footer-bottom">

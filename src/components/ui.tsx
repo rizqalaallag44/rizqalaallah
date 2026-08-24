@@ -42,6 +42,30 @@ export const IconCoins = () => (
   </svg>
 )
 
+/* ---------------- social ---------------- */
+export const IconFacebook = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M14 8.5V6.8c0-.7.2-1.1 1.2-1.1H17V3h-2.6C11.7 3 11 4.4 11 6.5v2H9v2.8h2V21h3v-9.7h2.4l.3-2.8H14Z" />
+  </svg>
+)
+export const IconInstagram = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" {...s}>
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none" />
+  </svg>
+)
+export const IconTiktok = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M16.5 3h-2.7v12.1a2.4 2.4 0 1 1-2-2.4v-2.7a5.1 5.1 0 1 0 4.7 5V9.4a6.4 6.4 0 0 0 3.6 1.1V7.8a3.7 3.7 0 0 1-3.6-3.6V3Z" />
+  </svg>
+)
+export const IconWhatsapp = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 1.9a8.1 8.1 0 1 1-4.1 15.1l-.3-.2-3 .8.8-2.9-.2-.3A8.1 8.1 0 0 1 12 3.9Zm-3.1 4c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.7 2.7 4.2 3.7 2.1.8 2.5.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3-1.6-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-2-1.2 7.4 7.4 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.5.3-.5v-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5Z" />
+  </svg>
+)
+
 /* ---------------- toast ---------------- */
 export function Toast({ msg, bad, onDone }: { msg: string; bad?: boolean; onDone: () => void }) {
   useEffect(() => {

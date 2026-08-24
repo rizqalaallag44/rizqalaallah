@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { pick, useI18n } from '../lib/i18n'
 import { supabase, type Wilaya } from '../lib/supabase'
 import { money } from '../lib/utils'
-import { IconPhone } from '../components/ui'
+import { EMPTY_STORE, telUrl, whatsappUrl, type Store } from '../lib/store'
+import { IconPhone, IconWhatsapp } from '../components/ui'
+import Socials from '../components/Socials'
 
 export function DeliveryInfo() {
   const { t, lang } = useI18n()
@@ -59,7 +61,7 @@ export function About() {
     <div className="wrap section" style={{ paddingTop: 34, maxWidth: 820 }}>
       <div className="eyebrow">{t('hero.eyebrow')}</div>
       <h1 style={{ fontSize: 'clamp(30px, 5vw, 46px)', fontWeight: 500, margin: '10px 0 22px' }}>{t('about.title')}</h1>
-      <div className="hero-sign" style={{ borderColor: 'var(--line)', marginBottom: 26 }}>
+      <div className="hero-sign" style={{ borderColor: 'var(--line)', marginBottom: 26, maxWidth: 380 }}>
         <img src="/logo.jpeg" alt="Rizqalaallah" />
       </div>
       <p style={{ fontSize: 17, color: 'var(--muted)', lineHeight: 1.7 }}>{t('f.aboutText')}</p>
@@ -78,24 +80,48 @@ export function About() {
 
 export function Contact() {
   const { t } = useI18n()
-  const [phone, setPhone] = useState('')
+  const [store, setStore] = useState<Store>(EMPTY_STORE)
+
   useEffect(() => {
     supabase.from('settings').select('value').eq('key', 'store').maybeSingle().then(({ data }) => {
-      const v = data?.value as { phone?: string } | undefined
-      setPhone(v?.phone ?? '')
+      if (data?.value) setStore({ ...EMPTY_STORE, ...(data.value as Partial<Store>) })
     })
   }, [])
+
+  const wa = whatsappUrl(store.whatsapp)
 
   return (
     <div className="wrap section" style={{ paddingTop: 34, maxWidth: 680 }}>
       <div className="eyebrow">Rizqalaallah</div>
       <h1 style={{ fontSize: 'clamp(30px, 5vw, 42px)', fontWeight: 500, margin: '10px 0 16px' }}>{t('contact.title')}</h1>
       <p style={{ color: 'var(--muted)', fontSize: 16.5 }}>{t('contact.text')}</p>
-      {phone && (
-        <a className="btn" href={`tel:${phone.replace(/\s/g, '')}`} style={{ marginTop: 12 }}>
-          <IconPhone /> <span dir="ltr">{phone}</span>
-        </a>
-      )}
+
+      <div className="contact-lines">
+        {store.phone && (
+          <a href={telUrl(store.phone)}>
+            <IconPhone /> <span dir="ltr">{store.phone}</span>
+            <span className="lbl">{t('f.call')}</span>
+          </a>
+        )}
+        {store.phone2 && (
+          <a href={telUrl(store.phone2)}>
+            <IconPhone /> <span dir="ltr">{store.phone2}</span>
+            <span className="lbl">{t('f.call')}</span>
+          </a>
+        )}
+        {wa && (
+          <a href={wa} target="_blank" rel="noreferrer noopener">
+            <IconWhatsapp /> <span dir="ltr">{store.whatsapp}</span>
+            <span className="lbl">{t('f.whatsapp')}</span>
+          </a>
+        )}
+      </div>
+
+      <div style={{ marginTop: 22 }}>
+        <span className="opt-label">{t('f.follow')}</span>
+        <Socials store={store} light />
+      </div>
+
       <hr className="seam" style={{ margin: '28px 0' }} />
       <p className="notice">{t('co.cod')}</p>
     </div>
