@@ -14,6 +14,7 @@ export type CartLine = {
   price: number
   image: string | null
   quantity: number
+  min: number
 }
 
 type Ctx = {
@@ -39,7 +40,11 @@ function load(): CartLine[] {
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
     // Prices here are display-only; the server re-prices every order.
-    return parsed.filter((l) => l && typeof l.product_id === 'string').slice(0, 20)
+    // Carts saved before min_quantity existed have no `min`, so default it.
+    return parsed
+      .filter((l) => l && typeof l.product_id === 'string')
+      .map((l) => ({ ...l, min: Math.max(1, Number(l.min) || 1) }))
+      .slice(0, 20)
   } catch {
     return []
   }
@@ -63,10 +68,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const add = useCallback((p: Product, v: Variant | null, qty: number) => {
     const key = `${p.id}::${v?.id ?? '-'}`
     setLines((prev) => {
+      const min = Math.max(1, p.min_quantity || 1)
       const found = prev.find((l) => l.key === key)
       if (found) {
         return prev.map((l) =>
-          l.key === key ? { ...l, quantity: Math.min(MAX_PER_LINE, l.quantity + qty) } : l,
+          l.key === key ? { ...l, min, quantity: Math.min(MAX_PER_LINE, l.quantity + qty) } : l,
         )
       }
       if (prev.length >= 20) return prev
@@ -85,7 +91,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
           color_ar: v?.color_ar ?? null,
           price: p.price,
           image: img,
-          quantity: Math.min(MAX_PER_LINE, Math.max(1, qty)),
+          min,
+          quantity: Math.min(MAX_PER_LINE, Math.max(min, qty)),
         },
       ]
     })
@@ -93,9 +100,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const setQty = useCallback((key: string, qty: number) => {
     setLines((prev) =>
-      prev.flatMap((l) =>
-        l.key !== key ? [l] : qty <= 0 ? [] : [{ ...l, quantity: Math.min(MAX_PER_LINE, qty) }],
-      ),
+      prev.flatMap((l) => {
+        if (l.key !== key) return [l]
+        const min = Math.max(1, l.min || 1)
+        // Stepping below the bulk minimum removes the line rather than
+        // silently parking it at a quantity the server would reject.
+        if (qty < min) return []
+        return [{ ...l, quantity: Math.min(MAX_PER_LINE, qty) }]
+      }),
     )
   }, [])
 

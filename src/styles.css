@@ -397,6 +397,7 @@ html[dir='rtl'] .card-cat { letter-spacing: 0; }
   padding: 5px 9px;
 }
 .tag-out { background: rgba(20, 17, 12, .72); }
+.tag-lot { background: var(--brass); }
 html[dir='rtl'] .tag { letter-spacing: 0; }
 
 .ph {

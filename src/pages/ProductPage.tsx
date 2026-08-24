@@ -37,7 +37,7 @@ export default function ProductPage() {
       setShot(0)
       setSize(null)
       setColor(null)
-      setQty(1)
+      setQty(Math.max(1, prod.min_quantity || 1))
       setTouched(false)
       setState('ok')
     })()
@@ -95,6 +95,7 @@ export default function ProductPage() {
 
   const imgs = p.product_images ?? []
   const onSale = p.compare_at != null && p.compare_at > p.price
+  const minQty = Math.max(1, p.min_quantity || 1)
   const maxQty = stockLeft != null ? Math.min(20, stockLeft) : 20
   const canAdd = p.is_active && !soldOut && !needsChoice
 
@@ -182,6 +183,10 @@ export default function ProductPage() {
             </div>
           )}
 
+          {minQty > 1 && (
+            <div className="notice">{t('p.minQty').replace('{n}', String(minQty))}</div>
+          )}
+
           {stockLeft != null && stockLeft > 0 && stockLeft <= 5 && (
             <div className="notice">{t('p.left')} : {stockLeft}</div>
           )}
@@ -189,7 +194,7 @@ export default function ProductPage() {
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className="opt-label" style={{ marginBottom: 0, width: '100%' }}>{t('p.qty')}</span>
             <div className="qty">
-              <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="-">−</button>
+              <button onClick={() => setQty((q) => Math.max(minQty, q - 1))} disabled={qty <= minQty} aria-label="-">−</button>
               <span>{qty}</span>
               <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} disabled={qty >= maxQty} aria-label="+">+</button>
             </div>

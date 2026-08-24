@@ -52,6 +52,8 @@ create table if not exists public.products (
   price          int  not null check (price >= 0 and price <= 10000000),
   compare_at     int  check (compare_at is null or compare_at >= 0),
   weight_kg      numeric(5,2) not null default 1 check (weight_kg > 0 and weight_kg <= 100),
+  -- Pieces sold in bulk: the customer cannot order fewer than this.
+  min_quantity   int not null default 1 check (min_quantity between 1 and 20),
   is_active      boolean not null default true,
   position       int not null default 0,
   created_at     timestamptz not null default now(),

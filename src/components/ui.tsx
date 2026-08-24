@@ -102,12 +102,16 @@ export function ProductCard({ p, categoryName }: { p: Product; categoryName?: st
   const soldOut =
     variants.length > 0 && variants.every((v) => !v.is_active || (v.stock !== null && v.stock <= 0))
   const onSale = p.compare_at != null && p.compare_at > p.price
+  const minQty = Math.max(1, p.min_quantity || 1)
 
   return (
     <Link className="card" to={`/produit/${p.slug}`}>
       <div className="card-media">
         {soldOut && <span className="tag tag-out">{t('p.out')}</span>}
         {!soldOut && onSale && <span className="tag">-{Math.round((1 - p.price / p.compare_at!) * 100)}%</span>}
+        {!soldOut && !onSale && minQty > 1 && (
+          <span className="tag tag-lot">{t('p.minBadge').replace('{n}', String(minQty))}</span>
+        )}
         {imgs[0] ? (
           <>
             <img src={imgs[0].url} alt={pick(lang, p.name_fr, p.name_ar)} loading="lazy" />

@@ -50,6 +50,7 @@ export type Product = {
   price: number
   compare_at: number | null
   weight_kg: number
+  min_quantity: number
   is_active: boolean
   position: number
   created_at: string

@@ -48,7 +48,7 @@ export function safeCell(v: string | number | null | undefined) {
 export function orderErrorKey(message: string): string {
   const known = [
     'BAD_NAME', 'BAD_PHONE', 'BAD_PHONE2', 'BAD_WILAYA', 'BAD_COMMUNE', 'BAD_METHOD',
-    'METHOD_OFF', 'BAD_ADDRESS', 'EMPTY_CART', 'CART_TOO_BIG', 'BAD_QTY', 'RATE_LIMIT',
+    'METHOD_OFF', 'BAD_ADDRESS', 'EMPTY_CART', 'CART_TOO_BIG', 'BAD_QTY', 'MIN_QTY', 'RATE_LIMIT',
     'PHONE_BLOCKED', 'PRODUCT_UNAVAILABLE', 'VARIANT_UNAVAILABLE', 'VARIANT_REQUIRED',
     'OUT_OF_STOCK', 'TOO_FAST', 'REJECTED',
   ]

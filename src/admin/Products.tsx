@@ -64,6 +64,7 @@ export default function Products() {
               <th>Nom</th>
               <th>Catégorie</th>
               <th style={{ textAlign: 'end' }}>Prix</th>
+              <th>Min.</th>
               <th>Options</th>
               <th>Visible</th>
               <th />
@@ -71,9 +72,9 @@ export default function Products() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} style={{ padding: 30, textAlign: 'center' }}><span className="spin" /></td></tr>
+              <tr><td colSpan={8} style={{ padding: 30, textAlign: 'center' }}><span className="spin" /></td></tr>
             ) : products.length === 0 ? (
-              <tr><td colSpan={7} style={{ padding: 30, textAlign: 'center', color: 'var(--muted)' }}>
+              <tr><td colSpan={8} style={{ padding: 30, textAlign: 'center', color: 'var(--muted)' }}>
                 Aucune pièce. Commencez par « Ajouter une pièce ».
               </td></tr>
             ) : (
@@ -92,6 +93,7 @@ export default function Products() {
                     </td>
                     <td>{cats.find((c) => c.id === p.category_id)?.name_fr ?? '—'}</td>
                     <td style={{ textAlign: 'end', fontWeight: 700 }}>{money(p.price)}</td>
+                    <td style={{ color: 'var(--muted)' }}>{(p.min_quantity ?? 1) > 1 ? `× ${p.min_quantity}` : '—'}</td>
                     <td style={{ color: 'var(--muted)' }}>{(p.product_variants ?? []).length || '—'}</td>
                     <td>
                       <button className="btn btn-quiet btn-sm" onClick={() => toggle(p)}>
@@ -134,7 +136,7 @@ export default function Products() {
 type Draft = {
   name_fr: string; name_ar: string; slug: string; category_id: string
   description_fr: string; description_ar: string
-  price: string; compare_at: string; weight_kg: string; is_active: boolean
+  price: string; compare_at: string; weight_kg: string; min_quantity: string; is_active: boolean
 }
 
 type VariantDraft = Omit<Variant, 'id' | 'product_id'> & { id?: string; _delete?: boolean }
@@ -155,6 +157,7 @@ function ProductEditor({
     price: product ? String(product.price) : '',
     compare_at: product?.compare_at != null ? String(product.compare_at) : '',
     weight_kg: product ? String(product.weight_kg) : '1',
+    min_quantity: product ? String(product.min_quantity ?? 1) : '1',
     is_active: product?.is_active ?? true,
   })
   const [images, setImages] = useState(
@@ -253,6 +256,7 @@ function ProductEditor({
         price: Math.round(price),
         compare_at: d.compare_at ? Math.round(Number(d.compare_at)) : null,
         weight_kg: Number(d.weight_kg) || 1,
+        min_quantity: Math.min(20, Math.max(1, Math.round(Number(d.min_quantity) || 1))),
         is_active: d.is_active,
       }
 
@@ -356,11 +360,19 @@ function ProductEditor({
               <input type="number" min={0.1} step={0.1} value={d.weight_kg} onChange={(e) => set('weight_kg', e.target.value)} />
               <span className="hint">Repris dans la colonne « poids » du fichier Ecotrack.</span>
             </label>
-            <label className="field" style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 26 }}>
-              <input type="checkbox" checked={d.is_active} style={{ width: 'auto' }} onChange={(e) => set('is_active', e.target.checked)} />
-              <span style={{ margin: 0 }}>Visible sur la boutique</span>
+            <label className="field"><span>Quantité minimale par commande</span>
+              <input type="number" min={1} max={20} step={1} value={d.min_quantity} onChange={(e) => set('min_quantity', e.target.value)} />
+              <span className="hint">
+                1 = vente à l’unité. Au-dessus, la pièce se vend par lot : le client ne peut pas
+                en commander moins.
+              </span>
             </label>
           </div>
+
+          <label className="field" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <input type="checkbox" checked={d.is_active} style={{ width: 'auto' }} onChange={(e) => set('is_active', e.target.checked)} />
+            <span style={{ margin: 0 }}>Visible sur la boutique</span>
+          </label>
 
           <hr className="seam" style={{ margin: '6px 0 18px' }} />
 
