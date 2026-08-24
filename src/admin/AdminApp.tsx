@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { adminPath } from '../lib/host'
 import Orders from './Orders'
 import Products from './Products'
 import Delivery from './Delivery'
@@ -62,10 +63,10 @@ export default function AdminApp() {
     <div className="admin">
       <nav className="admin-bar">
         <span className="a-brand">Rizqalaallah</span>
-        <NavLink to="/admin/commandes" className={({ isActive }) => (isActive ? 'on' : '')}>Commandes</NavLink>
-        <NavLink to="/admin/produits" className={({ isActive }) => (isActive ? 'on' : '')}>Produits</NavLink>
-        <NavLink to="/admin/livraison" className={({ isActive }) => (isActive ? 'on' : '')}>Livraison</NavLink>
-        <NavLink to="/admin/reglages" className={({ isActive }) => (isActive ? 'on' : '')}>Réglages</NavLink>
+        <NavLink to={adminPath('commandes')} className={({ isActive }) => (isActive ? 'on' : '')}>Commandes</NavLink>
+        <NavLink to={adminPath('produits')} className={({ isActive }) => (isActive ? 'on' : '')}>Produits</NavLink>
+        <NavLink to={adminPath('livraison')} className={({ isActive }) => (isActive ? 'on' : '')}>Livraison</NavLink>
+        <NavLink to={adminPath('reglages')} className={({ isActive }) => (isActive ? 'on' : '')}>Réglages</NavLink>
         <span className="sp" />
         <span style={{ fontSize: 12.5, color: 'var(--brass-lite)', whiteSpace: 'nowrap' }}>{email}</span>
         <button className="btn btn-quiet btn-sm" style={{ marginInlineStart: 10 }} onClick={() => supabase.auth.signOut()}>
@@ -75,12 +76,12 @@ export default function AdminApp() {
 
       <div className="admin-main">
         <Routes>
-          <Route index element={<Navigate to="/admin/commandes" replace />} />
+          <Route index element={<Navigate to={adminPath('commandes')} replace />} />
           <Route path="commandes" element={<Orders />} />
           <Route path="produits" element={<Products />} />
           <Route path="livraison" element={<Delivery />} />
           <Route path="reglages" element={<Settings />} />
-          <Route path="*" element={<Navigate to="/admin/commandes" replace />} />
+          <Route path="*" element={<Navigate to={adminPath('commandes')} replace />} />
         </Routes>
       </div>
     </div>
@@ -105,7 +106,7 @@ function Login() {
       setErr('Identifiants incorrects.')
       return
     }
-    nav('/admin/commandes', { replace: true })
+    nav(adminPath('commandes'), { replace: true })
   }
 
   return (

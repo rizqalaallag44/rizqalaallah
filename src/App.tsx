@@ -9,11 +9,32 @@ import Confirmation from './pages/Confirmation'
 import { About, Contact, DeliveryInfo, NotFound } from './pages/Static'
 import { CartProvider } from './lib/cart'
 import { I18nProvider } from './lib/i18n'
+import { isAdminHost } from './lib/host'
 
 // The admin panel is a separate bundle: customers never download it.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 
+const AdminFallback = (
+  <div className="login-wrap"><span className="spin" style={{ color: '#F6EFE3' }} /></div>
+)
+
 export default function App() {
+  // On admin.<domain> the panel owns every path, so the storefront routes are
+  // never mounted at all — no shop bundle, no chance of leaking through.
+  if (isAdminHost()) {
+    return (
+      <I18nProvider>
+        <BrowserRouter>
+          <Suspense fallback={AdminFallback}>
+            <Routes>
+              <Route path="/*" element={<AdminApp />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </I18nProvider>
+    )
+  }
+
   return (
     <I18nProvider>
       <CartProvider>
@@ -32,11 +53,7 @@ export default function App() {
             </Route>
             <Route
               path="/admin/*"
-              element={
-                <Suspense fallback={<div className="login-wrap"><span className="spin" style={{ color: '#F6EFE3' }} /></div>}>
-                  <AdminApp />
-                </Suspense>
-              }
+              element={<Suspense fallback={AdminFallback}><AdminApp /></Suspense>}
             />
           </Routes>
         </BrowserRouter>

@@ -4,20 +4,7 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
-    {
-      "source": "/",
-      "has": [{ "type": "host", "value": "admin.rizqalaallah.com" }],
-      "destination": "/admin"
-    },
-    {
-      "source": "/((?!assets/|templates/|admin|admin/.*|.*\\.[a-zA-Z0-9]+$).*)",
-      "has": [{ "type": "host", "value": "admin.rizqalaallah.com" }],
-      "destination": "/admin/$1"
-    },
-    {
-      "source": "/((?!assets/|templates/|.*\\.[a-zA-Z0-9]+$).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/((?!assets/|templates/|.*\\.[a-zA-Z0-9]+$).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
