@@ -186,13 +186,14 @@ export default function ProductPage() {
             <div className="notice">{t('p.left')} : {stockLeft}</div>
           )}
 
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }} className="pdp-desktop-cta">
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span className="opt-label" style={{ marginBottom: 0, width: '100%' }}>{t('p.qty')}</span>
             <div className="qty">
               <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="-">−</button>
               <span>{qty}</span>
               <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} disabled={qty >= maxQty} aria-label="+">+</button>
             </div>
-            <button className="btn" style={{ flex: 1, minWidth: 200 }} onClick={add} disabled={!p.is_active || soldOut}>
+            <button className="btn pdp-desktop-cta" style={{ flex: 1, minWidth: 200 }} onClick={add} disabled={!p.is_active || soldOut}>
               {soldOut ? t('p.out') : !p.is_active ? t('p.unavailable') : t('p.add')}
             </button>
           </div>

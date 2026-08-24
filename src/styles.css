@@ -70,6 +70,10 @@ h1, h2, h3, h4 {
 }
 
 .wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: 20px; }
+/* Anything that also carries .wrap must set padding-block, never the `padding`
+   shorthand — the shorthand resets padding-inline to 0 and glues content to
+   the screen edges. */
+@media (max-width: 420px) { .wrap { padding-inline: 16px; } }
 .stack > * + * { margin-top: var(--gap, 16px); }
 
 /* ---------- the seam ---------- */
@@ -298,7 +302,7 @@ html[dir='rtl'] .hero-mark span { letter-spacing: 0; }
 /* ============================================================
    Sections
    ============================================================ */
-.section { padding: 58px 0; }
+.section { padding-block: 58px; }
 .section-head {
   display: flex; align-items: flex-end; justify-content: space-between;
   gap: 20px; margin-bottom: 26px;
@@ -312,7 +316,7 @@ html[dir='rtl'] .hero-mark span { letter-spacing: 0; }
 html[dir='rtl'] .section-link { letter-spacing: 0; text-transform: none; }
 
 @media (max-width: 640px) {
-  .section { padding: 34px 0; }
+  .section { padding-block: 34px; }
   .section-head { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
   .section-head h2 { font-size: 24px; }
 }
@@ -393,8 +397,18 @@ html[dir='rtl'] .tag { letter-spacing: 0; }
 /* ============================================================
    Product page
    ============================================================ */
-.pdp { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; padding: 34px 0 70px; align-items: start; }
-@media (max-width: 900px) { .pdp { grid-template-columns: 1fr; gap: 26px; padding: 16px 0 40px; } }
+.pdp { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; padding-block: 34px 70px; align-items: start; }
+@media (max-width: 900px) {
+  .pdp {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    /* The buy bar is fixed, so the page has to reserve room for it —
+       otherwise the last line of text sits underneath it. */
+    padding-block: 20px calc(104px + env(safe-area-inset-bottom));
+  }
+  .pdp-info { --gap: 22px; }
+  .pdp-info h1 { font-size: 26px; }
+}
 
 .gallery { display: grid; gap: 10px; }
 .gallery-main { aspect-ratio: 4 / 5; background: var(--parch-2); overflow: hidden; }
@@ -408,6 +422,7 @@ html[dir='rtl'] .tag { letter-spacing: 0; }
 .thumbs img { width: 100%; height: 100%; object-fit: cover; }
 
 .pdp-info h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 500; margin-bottom: 10px; }
+.pdp-desktop-cta { margin-block: 10px 4px; }
 .pdp-price { font-size: 24px; font-weight: 700; font-family: var(--font-display); }
 .pdp-price s { font-size: 17px; color: var(--muted); font-weight: 400; margin-inline-start: 10px; }
 .pdp-desc { color: var(--muted); white-space: pre-line; }
@@ -434,18 +449,24 @@ html[dir='rtl'] .opt-label { letter-spacing: 0; }
 .qty button:hover:not(:disabled) { background: var(--parch-2); }
 .qty span { width: 44px; display: grid; place-items: center; font-weight: 700; border-inline: 1px solid var(--line); }
 
-.reassure { display: grid; gap: 11px; margin-top: 8px; }
-.reassure div { display: flex; gap: 10px; font-size: 14px; color: var(--muted); align-items: flex-start; }
+.reassure { display: grid; gap: 15px; margin-top: 6px; }
+.reassure svg { flex: none; margin-top: 2px; color: var(--brass); }
+.reassure div { display: flex; gap: 11px; font-size: 14px; color: var(--muted); align-items: flex-start; line-height: 1.5; }
 .reassure b { color: var(--ink); font-weight: 700; }
 
 /* sticky buy bar on phones */
 .buybar {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 55;
   background: var(--parchment); border-top: 1px solid var(--line);
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  display: none; gap: 12px; align-items: center;
-  box-shadow: 0 -8px 24px -18px rgba(20,17,12,.5);
+  padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
+  display: none; gap: 14px; align-items: center;
+  box-shadow: 0 -10px 30px -18px rgba(20, 17, 12, .55);
 }
+.buybar::before {
+  content: ''; position: absolute; inset-inline: 0; top: -1px; height: 2px;
+  background: repeating-linear-gradient(90deg, var(--brass) 0 8px, transparent 8px 15px);
+}
+.buybar .btn { padding: 14px 20px; }
 @media (max-width: 900px) { .buybar { display: flex; } .pdp-desktop-cta { display: none; } }
 .buybar .p { font-weight: 800; font-family: var(--font-display); font-size: 18px; white-space: nowrap; }
 .buybar .btn { flex: 1; }
@@ -529,7 +550,7 @@ html[dir='rtl'] select { background-position: left 17px center, left 12px center
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
 
-.checkout { display: grid; grid-template-columns: 1.25fr .75fr; gap: 46px; padding: 30px 0 70px; align-items: start; }
+.checkout { display: grid; grid-template-columns: 1.25fr .75fr; gap: 46px; padding-block: 30px 70px; align-items: start; }
 @media (max-width: 900px) { .checkout { grid-template-columns: 1fr; gap: 28px; } }
 
 .panel { border: 1px solid var(--line); background: #FFFDF8; padding: 22px; }
@@ -567,7 +588,7 @@ html[dir='rtl'] select { background-position: left 17px center, left 12px center
 .notice-bad { border-color: var(--danger); background: rgba(140, 47, 39, .07); color: var(--danger); font-weight: 600; }
 
 /* ---------- confirmation ---------- */
-.done { max-width: 660px; margin: 0 auto; padding: 46px 0 80px; text-align: center; }
+.done { max-width: 660px; margin: 0 auto; padding-block: 46px 80px; text-align: center; }
 .done-ref {
   font-family: var(--font-display); font-size: clamp(28px, 6vw, 42px); font-weight: 700;
   letter-spacing: .04em; margin: 6px 0 4px;
