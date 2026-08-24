@@ -48,7 +48,7 @@ export default function Layout() {
           <Link className="brand" to="/">
             <img src="/logo-512.png" alt="" />
             <div>
-              <div className="brand-name">Rizqalaallah</div>
+              <div className="brand-name" dir="rtl" lang="ar">الرزق على الله</div>
               <div className="brand-sub">{lang === 'ar' ? 'ورشة خياطة' : 'Atelier de couture'}</div>
             </div>
           </Link>

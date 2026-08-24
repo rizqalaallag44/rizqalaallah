@@ -164,13 +164,26 @@ html[dir='rtl'] .topbar { letter-spacing: 0; }
   width: 42px; height: 42px; border-radius: 50%;
   border: 1px solid var(--brass); object-fit: cover;
 }
+/* The wordmark is Arabic in both languages, so it uses Aref Ruqaa directly
+   rather than --font-display (which swaps to a Latin face in French).
+   Ruqaa has tall ascenders and low descenders: line-height 1 clips them, so
+   the block gets room and is nudged back into optical alignment. */
 .brand-name {
-  font-family: var(--font-display);
-  font-size: 19px; font-weight: 600; letter-spacing: .01em; line-height: 1;
+  font-family: 'Aref Ruqaa', 'Amiri', serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  margin-block: -4px -2px;
+  white-space: nowrap;
 }
 .brand-sub {
   font-size: 9.5px; letter-spacing: .26em; text-transform: uppercase;
-  color: var(--brass-lite); margin-top: 4px;
+  color: var(--brass-lite); margin-top: 3px;
+}
+@media (max-width: 480px) {
+  .brand-name { font-size: 19px; }
+  .brand-sub { font-size: 8px; letter-spacing: .18em; }
 }
 html[dir='rtl'] .brand-sub { letter-spacing: .05em; }
 
@@ -210,8 +223,7 @@ html[dir='rtl'] .nav a { letter-spacing: 0; text-transform: none; font-size: 15p
   .burger { display: grid; }
   .header-in { height: 62px; gap: 10px; }
   .brand img { width: 36px; height: 36px; }
-  .brand-name { font-size: 16px; }
-  .brand-sub { display: none; }
+  .brand-name { font-size: 21px; }
 }
 
 .mobile-nav {
