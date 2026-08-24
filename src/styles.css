@@ -38,9 +38,6 @@ html[dir='rtl'] {
 
 html, body, #root { min-height: 100%; }
 
-/* Nothing on this site should ever scroll sideways on a phone. */
-html, body { overflow-x: hidden; max-width: 100%; }
-
 body {
   margin: 0;
   background: var(--parchment);
