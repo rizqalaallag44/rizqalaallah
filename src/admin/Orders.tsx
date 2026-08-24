@@ -78,6 +78,23 @@ export default function Orders() {
     load()
   }
 
+  /**
+   * Some parcels go to the agency by hand, by phone or through their own
+   * dashboard. This stamps the order as gone without producing a file, so it
+   * leaves "À envoyer" and can never turn up in a later export.
+   */
+  async function markSentManually(o: Order) {
+    if (!confirm(`Marquer ${o.reference} comme remise au livreur, sans fichier Ecotrack ?`)) return
+    setBusy(true)
+    const { data, error } = await supabase.rpc('mark_exported', { order_ids: [o.id] })
+    setBusy(false)
+    if (error) { toast.fail(error.message); return }
+    if (!((data as unknown[]) ?? []).length) { toast.fail('Cette commande a déjà été transmise.'); return }
+    toast.show(`${o.reference} marquée comme envoyée`)
+    setOpen(null)
+    load()
+  }
+
   async function blockPhone(phone: string) {
     if (!confirm(`Bloquer le numéro ${phone} ? Il ne pourra plus passer commande.`)) return
     const { error } = await supabase.from('blocked_phones').insert({ phone, reason: 'Bloqué depuis les commandes' })
@@ -159,6 +176,11 @@ export default function Orders() {
                         Confirmer
                       </button>
                     )}
+                    {o.status === 'serious' && !o.exported_at && (
+                      <button className="btn btn-quiet btn-sm" style={{ marginInlineStart: 6 }} disabled={busy} onClick={() => markSentManually(o)}>
+                        Envoyée
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))
@@ -174,6 +196,7 @@ export default function Orders() {
           onClose={() => setOpen(null)}
           onStatus={(s) => setStatus(open, s)}
           onBlock={() => blockPhone(open.phone)}
+          onSentManually={() => markSentManually(open)}
         />
       )}
 
@@ -198,10 +221,10 @@ function StatusPill({ o }: { o: Order }) {
 }
 
 function OrderModal({
-  o, busy, onClose, onStatus, onBlock,
+  o, busy, onClose, onStatus, onBlock, onSentManually,
 }: {
   o: Order; busy: boolean; onClose: () => void
-  onStatus: (s: Order['status']) => void; onBlock: () => void
+  onStatus: (s: Order['status']) => void; onBlock: () => void; onSentManually: () => void
 }) {
   return (
     <div className="modal-scrim" onClick={onClose}>
@@ -262,6 +285,10 @@ function OrderModal({
           </div>
 
           <div className="totals" style={{ maxWidth: 340, marginInlineStart: 'auto' }}>
+            <div>
+              <span>Poids du colis</span>
+              <b>{(Math.round(o.order_items.reduce((n, it) => n + Number(it.weight_kg || 0) * it.quantity, 0) * 100) / 100)} kg</b>
+            </div>
             <div><span>Articles</span><b>{money(o.products_total)}</b></div>
             <div><span>Livraison</span><b>{money(o.delivery_fee)}</b></div>
             <div className="grand"><span>À encaisser</span><span>{money(o.total)}</span></div>
@@ -283,6 +310,9 @@ function OrderModal({
           )}
           {o.status === 'new' && (
             <button className="btn btn-sm" disabled={busy} onClick={() => onStatus('serious')}>Marquer confirmée</button>
+          )}
+          {o.status === 'serious' && !o.exported_at && (
+            <button className="btn btn-sm" disabled={busy} onClick={onSentManually}>Remise au livreur</button>
           )}
           {o.status !== 'new' && !o.exported_at && (
             <button className="btn btn-quiet btn-sm" disabled={busy} onClick={() => onStatus('new')}>Remettre en attente</button>

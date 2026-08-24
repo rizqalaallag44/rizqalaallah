@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../lib/i18n'
 import { money } from '../lib/utils'
-import { IconCheck } from '../components/ui'
+import { renderReceipt, saveOrShare } from '../lib/receipt'
+import { IconCheck, useToast } from '../components/ui'
 
 type Receipt = {
   reference: string
@@ -27,8 +29,44 @@ function read(): Receipt | null {
 }
 
 export default function Confirmation() {
-  const { t } = useI18n()
+  const { t, lang, dir } = useI18n()
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
   const r = read()
+
+  const canShare = typeof navigator !== 'undefined' &&
+    !!(navigator as Navigator & { canShare?: (d: ShareData) => boolean }).canShare
+
+  async function saveImage() {
+    if (!r) return
+    setBusy(true)
+    try {
+      const blob = await renderReceipt(r, {
+        brand: 'Rizqalaallah',
+        brandSub: lang === 'ar' ? 'ورشة خياطة' : 'Atelier de couture',
+        title: t('ok.title'),
+        client: t('ok.name'),
+        phone: t('ok.phone'),
+        dest: t('ok.dest'),
+        method: t('ok.method'),
+        methodValue: r.method === 'home' ? t('co.home') : t('co.bureau'),
+        address: t('ok.address'),
+        items: t('ok.items'),
+        products: t('co.products'),
+        fee: t('co.fee'),
+        total: t('co.total'),
+        note: t('ok.imgnote'),
+        currency: t('currency'),
+      }, dir === 'rtl')
+
+      const how = await saveOrShare(blob, `${r.reference}.jpg`, `Rizqalaallah — ${r.reference}`)
+      if (how === 'shared') toast.show(t('ok.shared'))
+      else if (how === 'downloaded') toast.show(t('ok.saved'))
+    } catch {
+      toast.fail(t('ok.savefail'))
+    }
+    setBusy(false)
+  }
 
   if (!r) {
     return (
@@ -82,10 +120,17 @@ export default function Confirmation() {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 24, flexWrap: 'wrap' }}>
+      <p className="notice no-print" style={{ marginTop: 22, textAlign: 'start' }}>{t('ok.keep')}</p>
+
+      <div className="done-actions no-print">
+        <button className="btn" onClick={saveImage} disabled={busy}>
+          {busy ? <><span className="spin" /> {t('ok.saving')}</> : canShare ? t('ok.share') : t('ok.save')}
+        </button>
         <button className="btn btn-ghost" onClick={() => window.print()}>{t('ok.print')}</button>
-        <Link className="btn" to="/boutique">{t('ok.home')}</Link>
+        <Link className="btn btn-ghost" to="/boutique">{t('ok.home')}</Link>
       </div>
+
+      {toast.node}
     </div>
   )
 }

@@ -58,7 +58,9 @@ export async function buildEcotrackFile(
       o.delivery_method === 'home' ? o.address : `Stop desk — ${o.commune}`,
     )
     row.getCell(9).value = safeCell(productLabel)
-    row.getCell(10).value = Math.max(1, Math.round(weight * 100) / 100)
+    // Send the real weight. A `Math.max(1, ...)` floor used to be here, which
+    // silently rewrote every light parcel as 1 kg and inflated agency charges.
+    row.getCell(10).value = Math.round(weight * 100) / 100
     row.getCell(11).value = amount
     row.getCell(12).value = safeCell(o.notes ?? '')
     row.getCell(13).value = '' // FRAGILE
