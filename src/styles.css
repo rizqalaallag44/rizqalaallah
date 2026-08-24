@@ -38,6 +38,9 @@ html[dir='rtl'] {
 
 html, body, #root { min-height: 100%; }
 
+/* Nothing on this site should ever scroll sideways on a phone. */
+html, body { overflow-x: hidden; max-width: 100%; }
+
 body {
   margin: 0;
   background: var(--parchment);
@@ -136,12 +139,14 @@ html[dir='rtl'] .btn { letter-spacing: 0; text-transform: none; font-size: 15px;
   background: var(--iron);
   color: var(--parch-2);
   font-size: 12.5px;
+  line-height: 1.4;
   letter-spacing: .08em;
   text-align: center;
   padding: 7px 16px;
   border-bottom: 1px solid rgba(138, 111, 69, .35);
 }
 html[dir='rtl'] .topbar { letter-spacing: 0; }
+@media (max-width: 640px) { .topbar { font-size: 11px; letter-spacing: .04em; padding: 6px 14px; } }
 
 .header {
   position: sticky; top: 0; z-index: 60;
@@ -278,7 +283,13 @@ html[dir='rtl'] .hero-mark span { letter-spacing: 0; }
   .hero-sign { order: 1; padding: 6px; max-width: 168px; margin-inline: auto; }
   .hero h1 { margin: 10px 0 14px; }
   .hero p { font-size: 15.5px; margin-bottom: 22px; }
-  .hero-marks { margin-top: 26px; padding-top: 16px; gap: 18px 26px; }
+  .hero-marks {
+    margin-top: 24px; padding-top: 16px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .hero-mark strong { font-size: 15px; line-height: 1.2; }
+  .hero-mark span { font-size: 9.5px; letter-spacing: .1em; }
+  .hero-sign { max-width: 180px; }
 }
 @media (max-width: 380px) {
   .hero-sign { max-width: 140px; }
@@ -300,10 +311,19 @@ html[dir='rtl'] .hero-mark span { letter-spacing: 0; }
 }
 html[dir='rtl'] .section-link { letter-spacing: 0; text-transform: none; }
 
-@media (max-width: 640px) { .section { padding: 38px 0; } }
+@media (max-width: 640px) {
+  .section { padding: 34px 0; }
+  .section-head { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+  .section-head h2 { font-size: 24px; }
+}
 
 /* ---------- categories ---------- */
 .cat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+@media (max-width: 640px) {
+  .cat-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cat-chip { padding: 16px 10px; }
+  .cat-chip .n { font-size: 16px; }
+}
 .cat-chip {
   border: 1px solid var(--line); background: transparent;
   padding: 20px 16px; text-align: center; cursor: pointer;

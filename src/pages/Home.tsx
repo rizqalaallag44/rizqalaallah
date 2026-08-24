@@ -116,7 +116,12 @@ export default function Home() {
 
       <section className="section" style={{ background: 'var(--parch-2)', borderTop: '1px solid var(--line)' }}>
         <div className="wrap">
-          <div className="section-head"><div><div className="eyebrow">{t('home.how')}</div><h2>{t('home.how')}</h2></div></div>
+          <div className="section-head">
+            <div>
+              <div className="eyebrow">{t('home.how')}</div>
+              <h2>{t('home.howSub')}</h2>
+            </div>
+          </div>
           <div className="cat-row" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
             <Step icon={<IconCheck />} n="1" title={t('home.s1t')} text={t('home.s1d')} />
             <Step icon={<IconPhone />} n="2" title={t('home.s2t')} text={t('home.s2d')} />
