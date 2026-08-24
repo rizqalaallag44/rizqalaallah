@@ -602,7 +602,13 @@ html[dir='rtl'] select { background-position: left 17px center, left 12px center
 /* ============================================================
    Footer
    ============================================================ */
-.footer { background: var(--iron); color: var(--parch-3); padding: 46px 0 26px; margin-top: 20px; }
+/* No margin here: the page background would show through as a pale strip
+   between the follow band and the footer, since both are dark. */
+.footer {
+  background: var(--iron); color: var(--parch-3);
+  padding-block: 46px 26px;
+  border-top: 1px solid rgba(169, 138, 92, .22);
+}
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 34px; }
 .footer-grid-4 { grid-template-columns: 1.5fr 1fr 1fr 1fr; }
 @media (max-width: 980px) { .footer-grid-4 { grid-template-columns: 1fr 1fr; } }
