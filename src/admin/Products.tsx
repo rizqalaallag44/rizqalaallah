@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase, type Category, type Product, type Variant } from '../lib/supabase'
 import { money, slugify } from '../lib/utils'
+import { compressImage, kb } from '../lib/image'
 import { IconClose, useToast } from '../components/ui'
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+// Generous, because everything is shrunk in the browser before it is sent.
+const MAX_IMAGE_BYTES = 25 * 1024 * 1024
 const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 
 export default function Products() {
@@ -163,29 +165,60 @@ function ProductEditor({
   )
   const [busy, setBusy] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [progress, setProgress] = useState<{ done: number; total: number; saved: number } | null>(null)
 
   const set = (k: keyof Draft, v: string | boolean) => setD((prev) => ({ ...prev, [k]: v }))
 
   async function upload(files: FileList | null) {
     if (!files?.length) return
+    const list = Array.from(files).slice(0, 8)
     setUploading(true)
+    setProgress({ done: 0, total: list.length, saved: 0 })
+
+    let saved = 0
     try {
-      for (const file of Array.from(files).slice(0, 8)) {
-        if (!OK_TYPES.includes(file.type)) { onFail(`${file.name} : format non accepté (JPG, PNG, WEBP, AVIF)`); continue }
-        if (file.size > MAX_IMAGE_BYTES) { onFail(`${file.name} : dépasse 5 Mo`); continue }
-        const ext = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
+      for (let i = 0; i < list.length; i++) {
+        const file = list[i]
+        setProgress({ done: i, total: list.length, saved })
+
+        if (!OK_TYPES.includes(file.type)) {
+          onFail(`${file.name} : format non accepté (JPG, PNG, WEBP, AVIF)`)
+          continue
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+          onFail(`${file.name} : dépasse 25 Mo`)
+          continue
+        }
+
+        // Shrink first. A 4 Mo phone photo leaves here around 150 Ko, which is
+        // what keeps the monthly bandwidth quota from being eaten by pixels
+        // nobody can see on screen.
+        let toSend = file
+        try {
+          const r = await compressImage(file)
+          toSend = r.file
+          saved += r.original - r.compressed
+        } catch {
+          // If the browser cannot decode it, send the original rather than
+          // losing the photo entirely.
+          onFail(`${file.name} : compression impossible, envoi de l’original`)
+        }
+
+        const ext = toSend.type === 'image/webp' ? 'webp' : toSend.type === 'image/png' ? 'png' : 'jpg'
         const path = `${crypto.randomUUID()}.${ext}`
-        const { error } = await supabase.storage.from('product-images').upload(path, file, {
+        const { error } = await supabase.storage.from('product-images').upload(path, toSend, {
           cacheControl: '31536000',
-          contentType: file.type,
+          contentType: toSend.type,
         })
         if (error) { onFail(error.message); continue }
+
         const { data } = supabase.storage.from('product-images').getPublicUrl(path)
         setImages((prev) => [
           ...prev,
           { id: `tmp-${path}`, product_id: product?.id ?? '', url: data.publicUrl, position: prev.length },
         ])
       }
+      setProgress({ done: list.length, total: list.length, saved })
     } finally {
       setUploading(false)
     }
@@ -341,9 +374,20 @@ function ProductEditor({
             ))}
           </div>
           <input type="file" accept={OK_TYPES.join(',')} multiple onChange={(e) => upload(e.target.files)} />
-          <p className="hint">
-            {uploading ? <><span className="spin" /> Envoi…</> : 'JPG, PNG, WEBP ou AVIF — 5 Mo max. La première photo sert de vignette. Format conseillé : portrait 4:5.'}
-          </p>
+          {uploading ? (
+            <p className="hint">
+              <span className="spin" /> Optimisation et envoi… {progress ? `${progress.done + 1}/${progress.total}` : ''}
+            </p>
+          ) : progress && progress.saved > 0 ? (
+            <p className="hint" style={{ color: 'var(--ok)' }}>
+              {progress.total} photo(s) envoyée(s) — {kb(progress.saved)} économisés à l’optimisation.
+            </p>
+          ) : (
+            <p className="hint">
+              Envoyez la photo telle qu’elle sort du téléphone : elle est redimensionnée et
+              allégée automatiquement avant l’envoi. La première sert de vignette.
+            </p>
+          )}
 
           <hr className="seam" style={{ margin: '18px 0' }} />
 
