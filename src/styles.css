@@ -272,12 +272,16 @@ html[dir='rtl'] .nav a { letter-spacing: 0; text-transform: none; font-size: 15p
 html[dir='rtl'] .hero-mark span { letter-spacing: 0; }
 
 @media (max-width: 860px) {
-  .hero { padding: 24px 0 34px; }
+  .hero { padding: 38px 0 40px; }
   .hero-grid { grid-template-columns: 1fr; gap: 20px; }
   .hero-copy { order: 2; }
   /* On a phone the sign is a logo mark, not a billboard: the headline and the
      first button have to be reachable without scrolling. */
-  .hero-sign { order: 1; padding: 6px; max-width: 168px; margin-inline: auto; }
+  /* The sign already sits in the header as the logo. Repeating it here at
+     thumbnail size just pushes the products down, so the phone hero is
+     type-only. To bring it back, change `none` to `block`. */
+  .hero-sign { display: none; order: 1; padding: 6px; max-width: 168px; margin-inline: auto; }
+  .hero-copy .eyebrow { font-size: 10.5px; }
   .hero h1 { margin: 10px 0 14px; }
   .hero p { font-size: 15.5px; margin-bottom: 22px; }
   .hero-marks {
@@ -286,10 +290,9 @@ html[dir='rtl'] .hero-mark span { letter-spacing: 0; }
   }
   .hero-mark strong { font-size: 15px; line-height: 1.2; }
   .hero-mark span { font-size: 9.5px; letter-spacing: .1em; }
-  .hero-sign { max-width: 180px; }
 }
 @media (max-width: 380px) {
-  .hero-sign { max-width: 140px; }
+  .hero h1 { font-size: 34px; }
 }
 
 /* ============================================================
