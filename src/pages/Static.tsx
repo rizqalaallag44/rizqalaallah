@@ -56,22 +56,44 @@ export function DeliveryInfo() {
 }
 
 export function About() {
-  const { t, lang } = useI18n()
+  const { t } = useI18n()
   return (
-    <div className="wrap section" style={{ paddingTop: 34, maxWidth: 820 }}>
+    <div className="wrap section" style={{ paddingTop: 34 }}>
       <div className="eyebrow">{t('hero.eyebrow')}</div>
-      <h1 style={{ fontSize: 'clamp(30px, 5vw, 46px)', fontWeight: 500, margin: '10px 0 22px' }}>{t('about.title')}</h1>
-      <div className="hero-sign" style={{ borderColor: 'var(--line)', marginBottom: 26, maxWidth: 380 }}>
-        <img src="/logo.jpeg" alt="Rizqalaallah" />
-      </div>
-      <p style={{ fontSize: 17, color: 'var(--muted)', lineHeight: 1.7 }}>{t('f.aboutText')}</p>
-      <hr className="seam" style={{ margin: '26px 0' }} />
-      <p style={{ fontSize: 17, color: 'var(--muted)', lineHeight: 1.7 }}>
-        {lang === 'ar'
-          ? 'نخيط على الطلب: تُقصّ القطعة وتُخاط بعد طلبك، لذلك قد يستغرق التحضير يومًا أو يومين قبل الإرسال. إن احتجت مقاسًا خاصًا، اتصل بنا قبل الطلب.'
-          : 'Nous cousons à la commande : la pièce est coupée et assemblée après votre appel de confirmation, ce qui demande un à deux jours de préparation avant l’expédition. Pour une mesure particulière, appelez-nous avant de commander.'}
+      <h1 style={{ fontSize: 'clamp(30px, 5vw, 46px)', fontWeight: 500, margin: '10px 0 10px' }}>
+        {t('about.title')}
+      </h1>
+      <p style={{ fontSize: 18.5, color: 'var(--muted)', maxWidth: '52ch', margin: 0 }}>
+        {t('about.lead')}
       </p>
-      <div style={{ marginTop: 26 }}>
+
+      <hr className="seam" style={{ margin: '26px 0 30px' }} />
+
+      {/* Own layout, not the hero's: .hero-sign is hidden on phones, which
+          used to make this photo disappear entirely on mobile. */}
+      <div className="atelier">
+        <div className="atelier-copy">
+          <p>{t('about.p1')}</p>
+          <p>{t('about.p2')}</p>
+          <p>{t('about.p3')}</p>
+          <p>{t('about.p4')}</p>
+        </div>
+
+        <figure className="atelier-figure">
+          <img src="/logo.jpeg" alt="Rizqalaallah — الرزق على الله، ورشة خياطة" />
+          <figcaption>
+            <strong>{t('about.promise')}</strong>
+            {t('about.promiseText')}
+          </figcaption>
+        </figure>
+      </div>
+
+      <div className="atelier-where">
+        <div>
+          <div className="eyebrow">{t('about.whereTitle')}</div>
+          <h3 style={{ fontSize: 22, fontWeight: 500, margin: '8px 0 10px' }}>{t('about.address')}</h3>
+          <p style={{ margin: 0, color: 'var(--muted)', maxWidth: '58ch' }}>{t('about.whereText')}</p>
+        </div>
         <Link className="btn" to="/boutique">{t('hero.cta')}</Link>
       </div>
     </div>

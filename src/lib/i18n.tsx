@@ -171,6 +171,21 @@ const DICT = {
     'f.cod': 'Paiement à la livraison • 58 wilayas',
 
     'about.title': "L'atelier",
+    'about.lead': 'Un petit atelier de couture algérien, installé à Edimco, à Béjaïa.',
+    'about.p1':
+      'Rizqalaallah est né d’une machine à coudre, d’une table de coupe et de l’envie de faire des vêtements qui durent. Pas de chaîne de production, pas de stock entassé dans un entrepôt : chaque pièce est coupée puis assemblée à l’unité, dans notre atelier de Béjaïa.',
+    'about.p2':
+      'Les tissus sont choisis en personne, rouleau par rouleau. Nous refusons ce qui gratte, ce qui déteint au premier lavage ou ce qui perd sa forme au bout d’un mois. C’est la partie la moins visible du travail et c’est celle qui décide de tout le reste.',
+    'about.p3':
+      'Nous cousons à la commande. La pièce est préparée après notre appel de confirmation, ce qui demande un à deux jours avant l’expédition. C’est un peu plus long qu’un colis déjà emballé sur une étagère, et c’est ce qui nous permet d’ajuster une taille, de changer une couleur ou de reprendre une finition avant l’envoi.',
+    'about.p4':
+      'Nous livrons dans les 58 wilayas via une agence partenaire, à domicile ou au bureau. Vous ne payez rien en ligne : le règlement se fait en espèces, à la réception du colis. Et avant chaque expédition, nous vous appelons pour confirmer la commande de vive voix.',
+    'about.whereTitle': 'Où nous trouver',
+    'about.address': 'Edimco, Béjaïa (06), Algérie',
+    'about.whereText':
+      'L’atelier n’est pas une boutique ouverte au public : les commandes se font ici, sur le site, et le colis part chez le livreur. Pour une mesure particulière ou une commande en gros, appelez-nous avant de commander.',
+    'about.promise': 'Notre promesse',
+    'about.promiseText': 'Ce que vous recevez ressemble à la photo.',
     'contact.title': 'Contact',
     'contact.text': 'Une question sur une taille, un tissu ou une commande en cours ? Appelez-nous.',
     'delivery.title': 'Livraison et paiement',
@@ -352,6 +367,21 @@ const DICT = {
     'f.cod': 'الدفع عند الاستلام • 58 ولاية',
 
     'about.title': 'الورشة',
+    'about.lead': 'ورشة خياطة جزائرية صغيرة، مقرّها إيديمكو، بجاية.',
+    'about.p1':
+      'بدأ «الرزق على الله» بآلة خياطة وطاولة قصّ ورغبة في صناعة ملابس تدوم. لا خطّ إنتاج ولا مخزون مكدّس: كل قطعة تُقصّ وتُخاط واحدة واحدة، في ورشتنا ببجاية.',
+    'about.p2':
+      'نختار الأقمشة بأنفسنا، طاقة طاقة. نرفض ما يخشّ الجلد، وما يبهت لونه في أول غسلة، وما يفقد شكله بعد شهر. هذا أقل أجزاء العمل ظهورًا، وهو الذي يحدّد كل ما بعده.',
+    'about.p3':
+      'نخيط عند الطلب. تُحضَّر القطعة بعد مكالمة التأكيد، ما يتطلّب يومًا أو يومين قبل الإرسال. أطول قليلًا من طرد جاهز على الرف، لكنه ما يسمح لنا بتعديل مقاس أو تغيير لون أو إعادة لمسة أخيرة قبل الإرسال.',
+    'about.p4':
+      'نوصل إلى كل الولايات الـ58 عبر شركة شريكة، إلى البيت أو إلى المكتب. لا تدفع شيئًا عبر الإنترنت: الدفع نقدًا عند استلام الطرد. وقبل كل إرسال نتصل بك لتأكيد الطلب.',
+    'about.whereTitle': 'أين نحن',
+    'about.address': 'إيديمكو، بجاية (06)، الجزائر',
+    'about.whereText':
+      'الورشة ليست محلًا مفتوحًا للعموم: الطلبات تتم هنا عبر الموقع، ثم يُرسل الطرد إلى شركة التوصيل. لمقاس خاص أو طلب بالجملة، اتصل بنا قبل الطلب.',
+    'about.promise': 'وعدنا',
+    'about.promiseText': 'ما تستلمه يشبه الصورة.',
     'contact.title': 'اتصل بنا',
     'contact.text': 'سؤال عن مقاس أو قماش أو طلب جارٍ؟ اتصل بنا.',
     'delivery.title': 'التوصيل والدفع',

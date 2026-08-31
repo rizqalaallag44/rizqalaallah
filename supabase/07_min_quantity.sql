@@ -2,6 +2,9 @@
 -- 07_min_quantity.sql
 -- Minimum order quantity per product, for pieces sold in bulk.
 -- Safe to re-run.
+--
+-- THIS FILE OWNS place_order(). It is the only definition of that function.
+-- Run it after 03_functions.sql, never before.
 -- ============================================================
 
 alter table public.products

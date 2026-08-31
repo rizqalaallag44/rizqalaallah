@@ -53,10 +53,10 @@ export async function buildEcotrackFile(
     row.getCell(4).value = safeCell(o.phone2 ?? '')
     row.getCell(5).value = o.wilaya_code
     row.getCell(6).value = safeCell(o.wilaya_name)
-    row.getCell(7).value = safeCell(o.commune)
-    row.getCell(8).value = safeCell(
-      o.delivery_method === 'home' ? o.address : `Stop desk — ${o.commune}`,
-    )
+    // Stop desk: the agency routes by wilaya code + the STOP DESK flag, so the
+    // commune column is left empty on purpose. The address column matches.
+    row.getCell(7).value = o.delivery_method === 'home' ? safeCell(o.commune) : ''
+    row.getCell(8).value = o.delivery_method === 'home' ? safeCell(o.address) : 'STOP DESK'
     row.getCell(9).value = safeCell(productLabel)
     // Send the real weight. A `Math.max(1, ...)` floor used to be here, which
     // silently rewrote every light parcel as 1 kg and inflated agency charges.

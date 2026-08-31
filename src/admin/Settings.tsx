@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { dt, isPhone, digits } from '../lib/utils'
 import { EMPTY_STORE, facebookUrl, instagramUrl, tiktokUrl, whatsappUrl, type Store } from '../lib/store'
 import { useToast } from '../components/ui'
+import { DEV } from '../lib/dev'
 
 type Blocked = { phone: string; reason: string; created_at: string }
 
@@ -159,6 +160,20 @@ export default function Settings() {
           <li>Prix, frais de livraison et total recalculés par la base de données à chaque commande.</li>
           <li>Aucune commande n’est lisible sans être connecté et inscrit sur la liste des administrateurs.</li>
         </ul>
+      </div>
+
+      <div className="card-box card-box-pad">
+        <h2 style={{ fontSize: 19, fontWeight: 500, marginBottom: 4 }}>Support technique</h2>
+        <p className="hint" style={{ marginTop: 0, marginBottom: 14 }}>
+          Pour une modification du site, un bug, un mot de passe perdu ou une nouvelle
+          fonctionnalité, contactez le développeur.
+        </p>
+        <a className="btn" href={DEV.whatsappUrl} target="_blank" rel="noreferrer noopener">
+          WhatsApp <span dir="ltr">{DEV.whatsapp}</span>
+        </a>
+        <p className="hint" style={{ marginTop: 12 }}>
+          Ou par téléphone : <a href={DEV.tel} dir="ltr" style={{ textDecoration: 'underline' }}>{DEV.whatsapp}</a>
+        </p>
       </div>
 
       {toast.node}

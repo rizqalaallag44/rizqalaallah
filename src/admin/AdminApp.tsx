@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { adminPath } from '../lib/host'
+import { DEV } from '../lib/dev'
 import Orders from './Orders'
 import Products from './Products'
 import Delivery from './Delivery'
@@ -94,6 +95,7 @@ function Login() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const [forgot, setForgot] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -133,6 +135,30 @@ function Login() {
         <p className="hint" style={{ textAlign: 'center', marginTop: 14 }}>
           Réservé à l’équipe de l’atelier.
         </p>
+
+        <hr className="seam" style={{ margin: '18px 0 14px' }} />
+
+        {!forgot ? (
+          <button
+            type="button"
+            className="link-x"
+            style={{ display: 'block', margin: '0 auto', fontSize: 13.5 }}
+            onClick={() => setForgot(true)}
+          >
+            Mot de passe oublié ?
+          </button>
+        ) : (
+          <div className="notice" style={{ textAlign: 'start' }}>
+            <b>Mot de passe oublié</b>
+            <p style={{ margin: '6px 0 10px' }}>
+              La réinitialisation se fait manuellement. Contactez le développeur du site
+              sur WhatsApp et il vous en générera un nouveau.
+            </p>
+            <a className="btn btn-sm btn-block" href={DEV.whatsappUrl} target="_blank" rel="noreferrer noopener">
+              WhatsApp <span dir="ltr">{DEV.whatsapp}</span>
+            </a>
+          </div>
+        )}
       </form>
     </div>
   )

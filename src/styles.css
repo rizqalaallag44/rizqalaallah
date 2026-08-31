@@ -865,3 +865,75 @@ html[dir='rtl'] .stat span { letter-spacing: 0; }
 
   a[href]::after { content: none !important; }
 }
+
+/* ============================================================
+   Atelier page
+   ============================================================ */
+.atelier {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 46px;
+  align-items: start;
+}
+.atelier-copy p {
+  font-size: 16.5px;
+  line-height: 1.75;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+.atelier-copy p:first-child {
+  font-size: 17.5px;
+  color: var(--ink);
+}
+.atelier-copy p:last-child { margin-bottom: 0; }
+
+.atelier-figure {
+  margin: 0;
+  position: sticky;
+  top: 96px;
+}
+.atelier-figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px dashed var(--line);
+  padding: 10px;
+  background: #FFFDF8;
+}
+.atelier-figure figcaption {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+  border-inline-start: 2px solid var(--brass);
+  padding-inline-start: 13px;
+}
+.atelier-figure figcaption strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.atelier-where {
+  margin-top: 42px;
+  padding: 26px;
+  background: var(--parch-2);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 860px) {
+  /* Photo first on a phone, at a size that does not swallow the screen. */
+  .atelier { grid-template-columns: 1fr; gap: 24px; }
+  .atelier-figure { position: static; order: -1; max-width: 300px; margin-inline: auto; }
+  .atelier-figure img { padding: 7px; }
+  .atelier-copy p { font-size: 16px; }
+  .atelier-where { margin-top: 30px; padding: 20px; }
+  .atelier-where .btn { width: 100%; }
+}
