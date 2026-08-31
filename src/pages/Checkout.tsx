@@ -39,27 +39,30 @@ export default function Checkout() {
       .then(({ data }) => setWilayas((data as Wilaya[]) ?? []))
   }, [])
 
+  // The commune list depends on the delivery method: home delivery reaches
+  // every commune, a stop desk only exists in some. Refetch on either change.
   useEffect(() => {
     setCommune('')
-    if (!wilayaCode) { setCommunes([]); return }
+    if (!wilayaCode || !method) { setCommunes([]); return }
     let alive = true
-    supabase
+    let query = supabase
       .from('communes')
       .select('name')
       .eq('wilaya_code', Number(wilayaCode))
-      .order('name')
-      .then(({ data }) => {
-        if (alive) setCommunes(((data as { name: string }[]) ?? []).map((c) => c.name))
-      })
+    if (method === 'bureau') query = query.eq('stop_desk', true)
+    query.order('name').then(({ data }) => {
+      if (alive) setCommunes(((data as { name: string }[]) ?? []).map((c) => c.name))
+    })
     return () => { alive = false }
-  }, [wilayaCode])
+  }, [wilayaCode, method])
 
   const wilaya = useMemo(
     () => wilayas.find((w) => w.code === Number(wilayaCode)) ?? null,
     [wilayas, wilayaCode],
   )
 
-  // Reset a delivery method that the newly chosen wilaya does not offer.
+  // The method is chosen before the wilaya, so a wilaya that does not offer
+  // it has to clear the choice rather than leave an impossible combination.
   useEffect(() => {
     if (!wilaya) return
     if (method === 'home' && !wilaya.home_enabled) setMethod('')
@@ -206,10 +209,33 @@ export default function Checkout() {
         <section className="panel">
           <div className="panel-head"><span className="panel-num">2</span><h2>{t('co.delivery')}</h2></div>
 
-          <div className="two">
+          <span className="opt-label">{t('co.method')} <i className="req">*</i></span>
+          <div className="method">
+            <MethodOption
+              on={method === 'home'} disabled={!!wilaya && !wilaya.home_enabled}
+              onPick={() => setMethod('home')}
+              title={t('co.home')} desc={t('co.homeD')}
+              fee={wilaya ? (wilaya.home_enabled ? money(wilaya.home_fee, t('currency')) : t('co.off')) : '—'}
+            />
+            <MethodOption
+              on={method === 'bureau'} disabled={!!wilaya && !wilaya.bureau_enabled}
+              onPick={() => setMethod('bureau')}
+              title={t('co.bureau')} desc={t('co.bureauD')}
+              fee={wilaya ? (wilaya.bureau_enabled ? money(wilaya.bureau_fee, t('currency')) : t('co.off')) : '—'}
+            />
+          </div>
+          {errors.method && <div className="err">{errors.method}</div>}
+          {method === 'bureau' && (
+            <p className="hint" style={{ marginBottom: 16 }}>{t('co.bureauNote')}</p>
+          )}
+
+          <div className="two" style={{ marginTop: 18 }}>
             <Field label={t('co.wilaya')} required error={errors.wilaya}>
-              <select value={wilayaCode} onChange={(e) => setWilayaCode(e.target.value)} aria-invalid={!!errors.wilaya}>
-                <option value="">{t('co.wilayaPh')}</option>
+              <select
+                value={wilayaCode} onChange={(e) => setWilayaCode(e.target.value)}
+                disabled={!method} aria-invalid={!!errors.wilaya}
+              >
+                <option value="">{method ? t('co.wilayaPh') : t('co.methodFirst')}</option>
                 {wilayas.map((w) => (
                   <option key={w.code} value={w.code}>
                     {String(w.code).padStart(2, '0')} — {pick(lang, w.name_fr, w.name_ar)}
@@ -221,35 +247,23 @@ export default function Checkout() {
             <Field label={t('co.commune')} required error={errors.commune}>
               <select
                 value={commune} onChange={(e) => setCommune(e.target.value)}
-                disabled={!wilayaCode} aria-invalid={!!errors.commune}
+                disabled={!wilayaCode || !method} aria-invalid={!!errors.commune}
               >
-                <option value="">{wilayaCode ? t('co.communePh') : t('co.communeFirst')}</option>
+                <option value="">
+                  {!method ? t('co.methodFirst') : !wilayaCode ? t('co.communeFirst') : t('co.communePh')}
+                </option>
                 {communes.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </Field>
           </div>
 
-          <span className="opt-label">{t('co.method')} <i className="req">*</i></span>
-          <div className="method">
-            <MethodOption
-              on={method === 'home'} disabled={!wilaya?.home_enabled}
-              onPick={() => setMethod('home')}
-              title={t('co.home')} desc={t('co.homeD')}
-              fee={wilaya ? (wilaya.home_enabled ? money(wilaya.home_fee, t('currency')) : t('co.off')) : '—'}
-            />
-            <MethodOption
-              on={method === 'bureau'} disabled={!wilaya?.bureau_enabled}
-              onPick={() => setMethod('bureau')}
-              title={t('co.bureau')} desc={t('co.bureauD')}
-              fee={wilaya ? (wilaya.bureau_enabled ? money(wilaya.bureau_fee, t('currency')) : t('co.off')) : '—'}
-            />
-          </div>
-          {errors.method && <div className="err">{errors.method}</div>}
-
+          {/* A stop desk wilaya with no desk commune, or a wilaya we do not
+              serve at all, would otherwise be a silent dead end. */}
           {wilaya && !wilaya.home_enabled && !wilaya.bureau_enabled && (
-            // Both methods off would otherwise be a silent dead end: the
-            // customer picks a wilaya and simply cannot continue.
-            <p className="notice notice-bad" style={{ marginTop: 12 }}>{t('co.noService')}</p>
+            <p className="notice notice-bad">{t('co.noService')}</p>
+          )}
+          {wilaya && method === 'bureau' && wilaya.bureau_enabled && communes.length === 0 && (
+            <p className="notice notice-bad">{t('co.noDesk')}</p>
           )}
 
           {method === 'home' && (

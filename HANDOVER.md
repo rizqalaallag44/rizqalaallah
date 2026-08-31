@@ -12,6 +12,10 @@ Cash on delivery only, no online payment, no customer accounts.
 
 Live at `rizqalaallah.com`, admin at `admin.rizqalaallah.com`.
 
+**Delivery model:** home delivery reaches all 1542 communes; stop desk only the 89 with
+an agency counter (`communes.stop_desk`). The customer picks the method first, and the
+commune list adapts. Wilayas 49/52/54/57 are home-only; wilaya 50 is not served.
+
 **The order pipeline:**
 
 ```
@@ -47,7 +51,9 @@ supabase/           8 SQL files, run in numeric order
   04_seed_geo.sql     58 wilayas + 1542 communes
   05_seed_demo.sql    optional demo products
   06_tarifs_ecotrack.sql  real delivery tariffs
-  07_min_quantity.sql min order qty + place_order()  [sole definition]
+  07_min_quantity.sql min order qty (place_order here is SUPERSEDED by 10)
+  09_communes_livrees.sql  superseded by 10 — do not run on a fresh setup
+  10_stopdesk_communes.sql stop_desk flag + place_order()  [SOLE DEFINITION]
   08_telegram.sql     order notifications
 public/
   logo.jpeg, logo-512.png, favicon.png, apple-touch-icon.png
@@ -146,8 +152,9 @@ compression, shareable receipts, Arabic wordmark, Telegram alerts.
 
 **Known technical debt:**
 
-1. ~~`place_order()` duplicated across 03 and 07~~ — **fixed.** 03 now contains only
-   `mark_exported()`; `07_min_quantity.sql` is the sole definition of `place_order()`
+1. `place_order()` is defined in **10_stopdesk_communes.sql** — that is the only version
+   to run. 07 contains an older copy (no stop-desk check) and 03 contains none.
+   On a fresh setup run 07 then 10, and skip 09 entirely
 2. Orders list loads 500 rows and filters client-side. Search will silently miss older
    orders past ~500. Needs real pagination in a few months
 3. `Products.tsx` is ~509 lines doing three jobs
