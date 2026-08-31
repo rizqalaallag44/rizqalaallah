@@ -246,6 +246,12 @@ export default function Checkout() {
           </div>
           {errors.method && <div className="err">{errors.method}</div>}
 
+          {wilaya && !wilaya.home_enabled && !wilaya.bureau_enabled && (
+            // Both methods off would otherwise be a silent dead end: the
+            // customer picks a wilaya and simply cannot continue.
+            <p className="notice notice-bad" style={{ marginTop: 12 }}>{t('co.noService')}</p>
+          )}
+
           {method === 'home' && (
             <div style={{ marginTop: 16 }}>
               <Field label={t('co.address')} required error={errors.address}>
