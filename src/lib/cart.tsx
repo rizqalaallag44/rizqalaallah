@@ -31,7 +31,9 @@ type Ctx = {
 
 const CartCtx = createContext<Ctx>(null as unknown as Ctx)
 const STORAGE = 'rizq-cart-v1'
-const MAX_PER_LINE = 20
+// High enough for wholesale lots. The database enforces the same ceiling,
+// so raising it here alone would only produce rejected orders.
+export const MAX_PER_LINE = 500
 
 function load(): CartLine[] {
   try {

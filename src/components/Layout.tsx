@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { pick, useI18n } from '../lib/i18n'
-import { useCart } from '../lib/cart'
+import { MAX_PER_LINE, useCart } from '../lib/cart'
 import { money } from '../lib/utils'
 import { supabase } from '../lib/supabase'
 import { EMPTY_STORE, telUrl, type Store } from '../lib/store'
@@ -186,7 +186,7 @@ function CartDrawer() {
                       <div className="qty">
                         <button onClick={() => cart.setQty(l.key, l.quantity - 1)} aria-label="-">−</button>
                         <span>{l.quantity}</span>
-                        <button onClick={() => cart.setQty(l.key, l.quantity + 1)} disabled={l.quantity >= 20} aria-label="+">+</button>
+                        <button onClick={() => cart.setQty(l.key, l.quantity + 1)} disabled={l.quantity >= MAX_PER_LINE} aria-label="+">+</button>
                       </div>
                       <button className="link-x" onClick={() => cart.remove(l.key)}>{t('cart.remove')}</button>
                     </div>

@@ -256,7 +256,7 @@ function ProductEditor({
         price: Math.round(price),
         compare_at: d.compare_at ? Math.round(Number(d.compare_at)) : null,
         weight_kg: Number(d.weight_kg) || 1,
-        min_quantity: Math.min(20, Math.max(1, Math.round(Number(d.min_quantity) || 1))),
+        min_quantity: Math.min(500, Math.max(1, Math.round(Number(d.min_quantity) || 1))),
         is_active: d.is_active,
       }
 
@@ -361,7 +361,7 @@ function ProductEditor({
               <span className="hint">Repris dans la colonne « poids » du fichier Ecotrack.</span>
             </label>
             <label className="field"><span>Quantité minimale par commande</span>
-              <input type="number" min={1} max={20} step={1} value={d.min_quantity} onChange={(e) => set('min_quantity', e.target.value)} />
+              <input type="number" min={1} max={500} step={1} value={d.min_quantity} onChange={(e) => set('min_quantity', e.target.value)} />
               <span className="hint">
                 1 = vente à l’unité. Au-dessus, la pièce se vend par lot : le client ne peut pas
                 en commander moins.

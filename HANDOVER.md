@@ -53,7 +53,8 @@ supabase/           8 SQL files, run in numeric order
   06_tarifs_ecotrack.sql  real delivery tariffs
   07_min_quantity.sql min order qty (place_order here is SUPERSEDED by 10)
   09_communes_livrees.sql  superseded by 10 — do not run on a fresh setup
-  10_stopdesk_communes.sql stop_desk flag + place_order()  [SOLE DEFINITION]
+  10_stopdesk_communes.sql stop_desk flag (place_order here SUPERSEDED by 11)
+  11_bulk_quantities.sql   qty ceiling 20 -> 500 + place_order()  [SOLE DEFINITION]
   08_telegram.sql     order notifications
 public/
   logo.jpeg, logo-512.png, favicon.png, apple-touch-icon.png
@@ -152,9 +153,11 @@ compression, shareable receipts, Arabic wordmark, Telegram alerts.
 
 **Known technical debt:**
 
-1. `place_order()` is defined in **10_stopdesk_communes.sql** — that is the only version
-   to run. 07 contains an older copy (no stop-desk check) and 03 contains none.
-   On a fresh setup run 07 then 10, and skip 09 entirely
+1. `place_order()` is defined in **11_bulk_quantities.sql** — the only version to run.
+   Older copies live in 07 and 10; 03 has none. On a fresh setup run
+   01,02,03,04,06,07,08,10,11 in that order and skip 09 entirely.
+   Quantity ceilings appear in four places (products constraint, order_items
+   constraint, place_order, and `MAX_PER_LINE` in src/lib/cart.tsx) — change all four
 2. Orders list loads 500 rows and filters client-side. Search will silently miss older
    orders past ~500. Needs real pagination in a few months
 3. `Products.tsx` is ~509 lines doing three jobs

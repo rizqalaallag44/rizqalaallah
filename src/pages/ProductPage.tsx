@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { pick, useI18n } from '../lib/i18n'
 import { supabase, type Product, type Variant } from '../lib/supabase'
-import { useCart } from '../lib/cart'
+import { MAX_PER_LINE, useCart } from '../lib/cart'
 import { money } from '../lib/utils'
 import { IconCoins, IconPhone, IconTruck, Placeholder, useToast } from '../components/ui'
 
@@ -96,7 +96,7 @@ export default function ProductPage() {
   const imgs = p.product_images ?? []
   const onSale = p.compare_at != null && p.compare_at > p.price
   const minQty = Math.max(1, p.min_quantity || 1)
-  const maxQty = stockLeft != null ? Math.min(20, stockLeft) : 20
+  const maxQty = stockLeft != null ? Math.min(MAX_PER_LINE, stockLeft) : MAX_PER_LINE
   const canAdd = p.is_active && !soldOut && !needsChoice
 
   function add() {
