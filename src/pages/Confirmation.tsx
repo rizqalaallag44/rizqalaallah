@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../lib/i18n'
 import { money } from '../lib/utils'
 import { renderReceipt, saveOrShare } from '../lib/receipt'
 import { IconCheck, useToast } from '../components/ui'
+import { trackPurchase } from '../lib/tiktok'
 
 type Receipt = {
   reference: string
@@ -33,6 +34,11 @@ export default function Confirmation() {
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const r = read()
+
+  useEffect(() => {
+    if (r) trackPurchase(r.reference, r.total, r.items)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const canShare = typeof navigator !== 'undefined' &&
     !!(navigator as Navigator & { canShare?: (d: ShareData) => boolean }).canShare

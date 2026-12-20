@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase'
 import { EMPTY_STORE, telUrl, type Store } from '../lib/store'
 import { IconBag, IconClose, IconMenu, IconPhone, Placeholder } from './ui'
 import Socials, { FollowBand, WhatsappFloat } from './Socials'
+import { initTikTok, trackPage } from '../lib/tiktok'
 
 const DEFAULTS: Store = {
   ...EMPTY_STORE,
@@ -36,6 +37,9 @@ export default function Layout() {
     setMenu(false)
     window.scrollTo(0, 0)
   }, [loc.pathname])
+
+  useEffect(() => { initTikTok() }, [])
+  useEffect(() => { trackPage() }, [loc.pathname])
 
   const announcement = lang === 'ar' ? store.announcement_ar : store.announcement_fr
 
