@@ -218,8 +218,8 @@ public/
   logo.jpeg          l'enseigne de l'atelier
   templates/         le modèle Ecotrack de l'agence
 src/
-  lib/               client Supabase, traductions, panier, utilitaires
-  components/        en-tête, tiroir panier, pied de page, éléments d'interface
+  lib/               client Supabase, traductions, limites, utilitaires
+  components/        en-tête, formulaire de commande, pied de page, éléments d’interface
   pages/             accueil, boutique, produit, commande, confirmation
   admin/             commandes, produits, livraison, réglages, export Ecotrack
 netlify.toml         build + en-têtes de sécurité

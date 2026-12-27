@@ -1,13 +1,11 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import Shop from './pages/Shop'
 import ProductPage from './pages/ProductPage'
-import Checkout from './pages/Checkout'
 import Confirmation from './pages/Confirmation'
 import { About, Contact, DeliveryInfo, NotFound } from './pages/Static'
-import { CartProvider } from './lib/cart'
 import { I18nProvider } from './lib/i18n'
 import { isAdminHost } from './lib/host'
 
@@ -37,14 +35,14 @@ export default function App() {
 
   return (
     <I18nProvider>
-      <CartProvider>
-        <BrowserRouter>
+      <BrowserRouter>
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="boutique" element={<Shop />} />
               <Route path="produit/:slug" element={<ProductPage />} />
-              <Route path="commande" element={<Checkout />} />
+              {/* The order form now lives on each product page; old /commande links go to the shop. */}
+              <Route path="commande" element={<Navigate to="/boutique" replace />} />
               <Route path="commande/confirmee" element={<Confirmation />} />
               <Route path="livraison" element={<DeliveryInfo />} />
               <Route path="atelier" element={<About />} />
@@ -56,8 +54,7 @@ export default function App() {
               element={<Suspense fallback={AdminFallback}><AdminApp /></Suspense>}
             />
           </Routes>
-        </BrowserRouter>
-      </CartProvider>
+      </BrowserRouter>
     </I18nProvider>
   )
 }

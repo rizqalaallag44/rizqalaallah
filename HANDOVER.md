@@ -60,9 +60,9 @@ public/
   logo.jpeg, logo-512.png, favicon.png, apple-touch-icon.png
   templates/upload_ecotrack_v31.xlsx    the agency's own template
 src/
-  lib/       supabase, i18n, cart, utils, host, image, receipt, store
+  lib/       supabase, i18n, limits, utils, host, image, receipt, store, tiktok
   components/ Layout, ui, Socials
-  pages/     Home, Shop, ProductPage, Checkout, Confirmation, Static
+  pages/     Home, Shop, ProductPage (includes the order form), Confirmation, Static
   admin/     AdminApp, Orders, Products, Delivery, Settings, ecotrack
 ```
 
@@ -91,7 +91,7 @@ Languages: **French default**, Arabic optional with full RTL.
 
 - RLS on all 11 tables, deny by default
 - Anon can read **only** active catalogue + delivery grid. **No policy on orders at all** — the public key cannot read an order even with its reference
-- Orders enter through one `SECURITY DEFINER` function, `place_order()`, which recomputes prices, delivery fees, totals and bulk minimums **from the database**. The browser sends only IDs and quantities, so a tampered cart changes nothing
+- Orders enter through one `SECURITY DEFINER` function, `place_order()`, which recomputes prices, delivery fees, totals and bulk minimums **from the database**. The browser sends only IDs and quantities, so a tampered request changes nothing
 - Admin requires a Supabase login **and** a row in `admin_users`. Public signups are disabled
 - Anti-fraud: Algerian phone regex `^0[5-7][0-9]{8}$`, hidden honeypot field, 2.5s minimum form fill time, max 3 orders per phone per 10 minutes, blocked-phone list — all enforced in the database
 - Telegram bot token lives in a `private` schema that PostgREST does not expose
@@ -137,7 +137,7 @@ lands at ~134 KB. Handles EXIF rotation, skips already-small files, flattens tra
 
 ## 8. Current state
 
-Done: shop, cart, checkout, admin (orders/products/delivery/settings), 58 wilayas with
+Done: shop, one-page product + order form (no cart), admin (orders/products/delivery/settings), 58 wilayas with
 real tariffs, Ecotrack export, bulk minimum quantity, FR/AR with RTL, social links
 (Facebook, Instagram, TikTok, WhatsApp, two phones), floating WhatsApp button, image
 compression, shareable receipts, Arabic wordmark, Telegram alerts.
@@ -157,7 +157,7 @@ compression, shareable receipts, Arabic wordmark, Telegram alerts.
    Older copies live in 07 and 10; 03 has none. On a fresh setup run
    01,02,03,04,06,07,08,10,11 in that order and skip 09 entirely.
    Quantity ceilings appear in four places (products constraint, order_items
-   constraint, place_order, and `MAX_PER_LINE` in src/lib/cart.tsx) — change all four
+   constraint, place_order, and `MAX_PER_LINE` in src/lib/limits.ts) — change all four
 2. Orders list loads 500 rows and filters client-side. Search will silently miss older
    orders past ~500. Needs real pagination in a few months
 3. `Products.tsx` is ~509 lines doing three jobs
@@ -197,3 +197,9 @@ Vercel rebuilds automatically. SQL changes are pasted into the Supabase SQL Edit
 Tuning points: texts in `src/lib/i18n.tsx`, colours and fonts at the top of
 `src/styles.css`, image compression in `DEFAULTS` in `src/lib/image.ts`, anti-fraud
 rules in the `place_order` function inside `07_min_quantity.sql`.
+
+## Update: no cart (one product = one order)
+- The cart, its drawer and the /commande page were removed. The order form (`src/components/OrderForm.tsx`) sits at the bottom of each product page and sends a single item to `place_order()`. `/commande` redirects to `/boutique`.
+- Colour: first in-stock colour is pre-selected; size is pre-selected only if the product has a single size.
+- Quantity is an editable field. At the minimum or maximum the +/− buttons stay tappable and show an explanatory message (`p.minHit`, `p.maxHit`, `p.maxStock`) instead of silently doing nothing.
+- A customer who wants two different products places two orders (the database accepts several lines, the UI no longer offers it).

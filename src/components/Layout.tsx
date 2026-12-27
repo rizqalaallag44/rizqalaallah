@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { pick, useI18n } from '../lib/i18n'
-import { MAX_PER_LINE, useCart } from '../lib/cart'
-import { money } from '../lib/utils'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useI18n } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { EMPTY_STORE, telUrl, type Store } from '../lib/store'
-import { IconBag, IconClose, IconMenu, IconPhone, Placeholder } from './ui'
+import { IconClose, IconMenu, IconPhone } from './ui'
 import Socials, { FollowBand, WhatsappFloat } from './Socials'
 import { initTikTok, trackPage } from '../lib/tiktok'
 
@@ -17,7 +15,6 @@ const DEFAULTS: Store = {
 
 export default function Layout() {
   const { t, lang, setLang } = useI18n()
-  const cart = useCart()
   const loc = useLocation()
   const [menu, setMenu] = useState(false)
   const [store, setStore] = useState<Store>(DEFAULTS)
@@ -70,11 +67,6 @@ export default function Layout() {
               <button className={lang === 'ar' ? 'on' : ''} onClick={() => setLang('ar')} aria-pressed={lang === 'ar'}>ع</button>
             </div>
 
-            <button className="icon-btn" onClick={() => cart.setOpen(true)} aria-label={`${t('nav.cart')} (${cart.count})`}>
-              <IconBag />
-              {cart.count > 0 && <span className="badge">{cart.count}</span>}
-            </button>
-
             <button className="icon-btn burger" onClick={() => setMenu((v) => !v)} aria-label={t('nav.menu')} aria-expanded={menu}>
               {menu ? <IconClose /> : <IconMenu />}
             </button>
@@ -96,7 +88,6 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <CartDrawer />
       <WhatsappFloat store={store} />
       <FollowBand store={store} />
 
@@ -145,75 +136,6 @@ export default function Layout() {
           </div>
         </div>
       </footer>
-    </>
-  )
-}
-
-function CartDrawer() {
-  const { t, lang } = useI18n()
-  const cart = useCart()
-  const nav = useNavigate()
-  if (!cart.open) return null
-
-  return (
-    <>
-      <div className="scrim" onClick={() => cart.setOpen(false)} />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label={t('cart.title')}>
-        <div className="drawer-head">
-          <h3>{t('cart.title')}</h3>
-          <button className="icon-btn" onClick={() => cart.setOpen(false)} aria-label={t('cart.remove')}>
-            <IconClose />
-          </button>
-        </div>
-
-        <div className="drawer-body">
-          {cart.lines.length === 0 ? (
-            <div className="empty">
-              <h4>{t('cart.empty')}</h4>
-              <p>{t('cart.emptyD')}</p>
-              <button className="btn btn-ghost" onClick={() => { cart.setOpen(false); nav('/boutique') }}>
-                {t('cart.browse')}
-              </button>
-            </div>
-          ) : (
-            cart.lines.map((l) => {
-              const opts = [l.size, pick(lang, l.color_fr, l.color_ar)].filter(Boolean).join(' · ')
-              return (
-                <div className="line" key={l.key}>
-                  <div className="line-img">
-                    {l.image ? <img src={l.image} alt="" /> : <Placeholder label="" />}
-                  </div>
-                  <div>
-                    <div className="line-name">{pick(lang, l.name_fr, l.name_ar)}</div>
-                    {opts && <div className="line-opt">{opts}</div>}
-                    <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 8 }}>
-                      <div className="qty">
-                        <button onClick={() => cart.setQty(l.key, l.quantity - 1)} aria-label="-">−</button>
-                        <span>{l.quantity}</span>
-                        <button onClick={() => cart.setQty(l.key, l.quantity + 1)} disabled={l.quantity >= MAX_PER_LINE} aria-label="+">+</button>
-                      </div>
-                      <button className="link-x" onClick={() => cart.remove(l.key)}>{t('cart.remove')}</button>
-                    </div>
-                  </div>
-                  <div className="line-price">{money(l.price * l.quantity, t('currency'))}</div>
-                </div>
-              )
-            })
-          )}
-        </div>
-
-        {cart.lines.length > 0 && (
-          <div className="drawer-foot">
-            <div className="totals">
-              <div><span>{t('cart.subtotal')}</span><b>{money(cart.subtotal, t('currency'))}</b></div>
-            </div>
-            <p className="hint" style={{ marginTop: 2, marginBottom: 12 }}>{t('cart.deliveryNote')}</p>
-            <button className="btn btn-block" onClick={() => { cart.setOpen(false); nav('/commande') }}>
-              {t('cart.checkout')}
-            </button>
-          </div>
-        )}
-      </aside>
     </>
   )
 }

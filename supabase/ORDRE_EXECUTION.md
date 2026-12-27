@@ -46,7 +46,7 @@ propose des quantités que la base refuse :
 1. Contrainte `products_min_quantity_check`
 2. Contrainte `order_items_quantity_check`
 3. `place_order()` — variables `v_qty` et `v_units`
-4. `MAX_PER_LINE` dans `src/lib/cart.tsx`
+4. `MAX_PER_LINE` dans `src/lib/limits.ts`
 
 Les trois premiers sont dans `11_bulk_quantities.sql`.
 
