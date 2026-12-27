@@ -15,7 +15,8 @@ Chaque fichier doit afficher **Success** avant de passer au suivant.
 | 6 | `07_min_quantity.sql` | Colonne `min_quantity` |
 | 7 | `08_telegram.sql` | Alertes Telegram — **remplir le token et le chat id avant** |
 | 8 | `10_stopdesk_communes.sql` | Colonne `stop_desk` + communes avec agence |
-| 9 | `11_bulk_quantities.sql` | Plafond des quantités à 500 + `place_order()` final |
+| 9 | `11_bulk_quantities.sql` | Plafond des quantités à 500 |
+| 10 | `12_min_total.sql` | **Dernier.** Minimum par produit sur le total, toutes couleurs confondues + `place_order()` final |
 
 **`05_seed_demo.sql`** est facultatif : 3 pièces d'exemple pour tester.
 
@@ -28,13 +29,14 @@ desservies ; le fichier 10 a remplacé cette approche par un simple drapeau.
 ## Le piège à connaître
 
 La fonction `place_order()` a été réécrite plusieurs fois. Elle existe dans
-**07**, **10** et **11**.
+**07**, **10**, **11** et **12**.
 
-**Seule celle du fichier 11 est correcte.** C'est pourquoi 11 passe en dernier :
+**Seule celle du fichier 12 est correcte.** C'est pourquoi 12 passe en dernier :
 il écrase les versions précédentes.
 
-Réexécuter 07 ou 10 après 11 ferait perdre silencieusement le plafond à 500 et
-la vérification des points relais. Si cela arrive, il suffit de rejouer 11.
+Réexécuter 07, 10 ou 11 après 12 ferait perdre silencieusement le minimum sur le
+total (retour à « chaque ligne seule »), et pour 07 et 10 aussi le plafond à 500
+et la vérification des points relais. Si cela arrive, il suffit de rejouer 12.
 
 ---
 
@@ -48,7 +50,8 @@ propose des quantités que la base refuse :
 3. `place_order()` — variables `v_qty` et `v_units`
 4. `MAX_PER_LINE` dans `src/lib/limits.ts`
 
-Les trois premiers sont dans `11_bulk_quantities.sql`.
+Les deux premiers sont dans `11_bulk_quantities.sql`. Le minimum par produit
+(`min_quantity`) se compte sur le total de la commande, voir `12_min_total.sql`.
 
 ---
 

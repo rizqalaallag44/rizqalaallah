@@ -7,16 +7,17 @@ import { Field, Placeholder } from './ui'
 
 type Errors = Partial<Record<'full_name' | 'phone' | 'phone2' | 'wilaya' | 'commune' | 'method' | 'address', string>>
 
+export type OrderItem = { variant: Variant | null; quantity: number }
+
 type Props = {
   product: Product
-  variant: Variant | null
-  quantity: number
-  /** Called when the customer presses the button before size/colour/quantity are valid.
+  items: OrderItem[]
+  /** Called when the customer presses the button before the choices above are valid.
    *  Returns true if everything is fine and the order may be sent. */
   beforeSubmit: () => boolean
 }
 
-export default function OrderForm({ product, variant, quantity, beforeSubmit }: Props) {
+export default function OrderForm({ product, items, beforeSubmit }: Props) {
   const { t, lang } = useI18n()
   const nav = useNavigate()
 
@@ -76,7 +77,8 @@ export default function OrderForm({ product, variant, quantity, beforeSubmit }: 
     if (method === 'bureau' && !wilaya.bureau_enabled) setMethod('')
   }, [wilaya, method])
 
-  const subtotal = product.price * quantity
+  const units = items.reduce((n, i) => n + i.quantity, 0)
+  const subtotal = product.price * units
   const fee =
     wilaya && method === 'home' ? wilaya.home_fee : wilaya && method === 'bureau' ? wilaya.bureau_fee : null
   const total = subtotal + (fee ?? 0)
@@ -119,7 +121,7 @@ export default function OrderForm({ product, variant, quantity, beforeSubmit }: 
           notes: notes.trim(),
           hp,
           elapsed_ms: Date.now() - mountedAt.current,
-          items: [{ product_id: product.id, variant_id: variant?.id ?? null, quantity }],
+          items: items.map((i) => ({ product_id: product.id, variant_id: i.variant?.id ?? null, quantity: i.quantity })),
         },
       })
 
@@ -138,13 +140,13 @@ export default function OrderForm({ product, variant, quantity, beforeSubmit }: 
         commune,
         method,
         address: method === 'home' ? address.trim() : '',
-        items: [{
+        items: items.map((i) => ({
           name: pick(lang, product.name_fr, product.name_ar),
-          size: variant?.size ?? null,
-          color: pick(lang, variant?.color_fr, variant?.color_ar),
-          quantity,
-          line_total: product.price * quantity,
-        }],
+          size: i.variant?.size ?? null,
+          color: pick(lang, i.variant?.color_fr, i.variant?.color_ar),
+          quantity: i.quantity,
+          line_total: product.price * i.quantity,
+        })),
       }
       sessionStorage.setItem('rizq-receipt', JSON.stringify(receipt))
       nav('/commande/confirmee', { replace: true })
@@ -155,7 +157,6 @@ export default function OrderForm({ product, variant, quantity, beforeSubmit }: 
   }
 
   const image = [...(product.product_images ?? [])].sort((a, b) => a.position - b.position)[0]?.url ?? null
-  const opts = [variant?.size, pick(lang, variant?.color_fr, variant?.color_ar)].filter(Boolean).join(' · ')
 
   return (
     <form id="commande" className="wrap checkout order-form" onSubmit={submit} noValidate>
@@ -287,15 +288,20 @@ export default function OrderForm({ product, variant, quantity, beforeSubmit }: 
         </div>
 
         <div style={{ marginBottom: 14 }}>
-          <div className="line" style={{ gridTemplateColumns: '52px 1fr auto' }}>
-            <div className="line-img">{image ? <img src={image} alt="" /> : <Placeholder label="" />}</div>
-            <div>
-              <div className="line-name">{pick(lang, product.name_fr, product.name_ar)}</div>
-              {opts && <div className="line-opt">{opts}</div>}
-              <div className="line-opt">× {quantity}</div>
-            </div>
-            <div className="line-price">{money(subtotal, t('currency'))}</div>
-          </div>
+          {items.map((i) => {
+            const opts = [i.variant?.size, pick(lang, i.variant?.color_fr, i.variant?.color_ar)].filter(Boolean).join(' · ')
+            return (
+              <div className="line" key={i.variant?.id ?? '-'} style={{ gridTemplateColumns: '52px 1fr auto' }}>
+                <div className="line-img">{image ? <img src={image} alt="" /> : <Placeholder label="" />}</div>
+                <div>
+                  <div className="line-name">{pick(lang, product.name_fr, product.name_ar)}</div>
+                  {opts && <div className="line-opt">{opts}</div>}
+                  <div className="line-opt">× {i.quantity}</div>
+                </div>
+                <div className="line-price">{money(product.price * i.quantity, t('currency'))}</div>
+              </div>
+            )
+          })}
         </div>
 
         <div className="totals">

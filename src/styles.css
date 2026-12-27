@@ -468,6 +468,21 @@ html[dir='rtl'] .opt-label { letter-spacing: 0; }
 /* At the minimum / maximum the button stays tappable (so it can explain itself) but looks inactive. */
 .qty button.limit { opacity: .4; }
 
+/* one row per colour / size: name on the left, stepper on the right */
+.qrow {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 9px 0; border-bottom: 1px dashed var(--line);
+}
+.qrow-name { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-weight: 600; }
+.qrow-name em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.qrow.out .qrow-name { opacity: .5; text-decoration: line-through; }
+.qtotal { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; color: var(--muted); }
+.qtotal b { font-family: var(--font-display); font-size: 22px; color: var(--ink); }
+.chip-n {
+  margin-inline-start: 7px; min-width: 18px; height: 18px; padding: 0 5px; display: inline-grid;
+  place-items: center; border-radius: 9px; font-size: 11px; background: var(--brass); color: var(--parchment);
+}
+
 .shake { animation: shake .4s ease; }
 @keyframes shake {
   20% { transform: translateX(-6px) } 40% { transform: translateX(6px) }

@@ -5,7 +5,12 @@ import { supabase, type Product, type Variant } from '../lib/supabase'
 import { MAX_PER_LINE } from '../lib/limits'
 import { money } from '../lib/utils'
 import { IconCoins, IconPhone, IconTruck, Placeholder } from '../components/ui'
-import OrderForm from '../components/OrderForm'
+import OrderForm, { type OrderItem } from '../components/OrderForm'
+
+const MAX_UNITS = 2000 // same ceiling as place_order()
+const NO_VARIANT = '-'
+
+const inStock = (v: Variant) => v.stock === null || v.stock > 0
 
 export default function ProductPage() {
   const { slug } = useParams()
@@ -15,15 +20,13 @@ export default function ProductPage() {
   const [state, setState] = useState<'loading' | 'ok' | 'missing'>('loading')
   const [shot, setShot] = useState(0)
   const [size, setSize] = useState<string | null>(null)
-  const [color, setColor] = useState<string | null>(null)
-  const [qtyText, setQtyText] = useState('1')
+  // Quantity per variant. The minimum order counts the TOTAL of all of them.
+  const [qtys, setQtys] = useState<Record<string, number>>({})
   const [touched, setTouched] = useState(false)
-  // Shown when the customer tries to go below the minimum or above the maximum,
-  // so the +/- buttons never look like they silently did nothing.
-  const [flash, setFlash] = useState<{ kind: 'min' | 'max'; n: number } | null>(null)
+  const [flash, setFlash] = useState<{ n: number; max?: number } | null>(null)
   const flashTimer = useRef<number | undefined>(undefined)
   const optsRef = useRef<HTMLDivElement>(null)
-  const qtyRef = useRef<HTMLDivElement>(null)
+  const rowsRef = useRef<HTMLDivElement>(null)
   const [pastBuy, setPastBuy] = useState(false)
 
   useEffect(() => {
@@ -41,16 +44,23 @@ export default function ProductPage() {
       prod.product_images = [...(prod.product_images ?? [])].sort((a, b) => a.position - b.position)
       setP(prod)
       setShot(0)
-      // Pre-select what most people would pick, so ordering is one fewer tap:
-      // the first colour that is actually in stock, and the size if there is only one.
-      const act = (prod.product_variants ?? []).filter((v) => v.is_active)
-      const firstColor = act.find((v) => v.color_fr && (v.stock === null || v.stock > 0))?.color_fr ?? null
-      const onlySizes = [...new Set(act.map((v) => v.size).filter((x): x is string => !!x))]
-      setSize(onlySizes.length === 1 ? onlySizes[0] : null)
-      setColor(firstColor)
-      setQtyText(String(Math.max(1, prod.min_quantity || 1)))
       setFlash(null)
       setTouched(false)
+
+      const act = (prod.product_variants ?? []).filter((v) => v.is_active)
+      const min = Math.max(1, prod.min_quantity || 1)
+      const sz = [...new Set(act.map((v) => v.size).filter((x): x is string => !!x))]
+      const hasColors = act.some((v) => v.color_fr)
+      const startSize = sz.length === 1 ? sz[0] : null
+      setSize(startSize)
+      // Pre-fill what most people would pick so ordering is one tap shorter:
+      // the first colour in stock (with the only size, if there is just one).
+      // A product with sizes but no colours is left empty: a wrong default size is worse than none.
+      if (act.length === 0) setQtys({ [NO_VARIANT]: min })
+      else if (hasColors && (sz.length <= 1)) {
+        const first = act.find((v) => v.color_fr && inStock(v) && (sz.length === 0 || v.size === startSize))
+        setQtys(first ? { [first.id]: min } : {})
+      } else setQtys({})
       setState('ok')
     })()
     return () => { alive = false }
@@ -61,31 +71,24 @@ export default function ProductPage() {
     () => [...new Set(variants.map((v) => v.size).filter((s): s is string => !!s))],
     [variants],
   )
-  const colors = useMemo(() => {
-    const seen = new Map<string, Variant>()
-    for (const v of variants) if (v.color_fr && !seen.has(v.color_fr)) seen.set(v.color_fr, v)
-    return [...seen.values()]
-  }, [variants])
+  const hasColors = useMemo(() => variants.some((v) => !!v.color_fr), [variants])
 
-  const selected = useMemo(() => {
-    if (variants.length === 0) return null
-    return (
-      variants.find(
-        (v) => (sizes.length === 0 || v.size === size) && (colors.length === 0 || v.color_fr === color),
-      ) ?? null
-    )
-  }, [variants, sizes, colors, size, color])
+  // The rows of steppers. Colours only -> one row per colour. Sizes only -> one row
+  // per size. Both -> size buttons first, then one row per colour of that size.
+  const rows: Variant[] = useMemo(() => {
+    if (variants.length === 0) return []
+    if (sizes.length > 0 && hasColors) return size ? variants.filter((v) => v.size === size) : []
+    return variants
+  }, [variants, sizes, hasColors, size])
 
-  const needsChoice = variants.length > 0 && !selected
-  const stockLeft = selected?.stock ?? null
-  const soldOut =
-    (variants.length > 0 && variants.every((v) => v.stock !== null && v.stock <= 0)) ||
-    (selected != null && selected.stock !== null && selected.stock <= 0)
-
-  const sizeAvailable = (s: string) =>
-    variants.some((v) => v.size === s && (colors.length === 0 || !color || v.color_fr === color) && (v.stock === null || v.stock > 0))
-  const colorAvailable = (c: string) =>
-    variants.some((v) => v.color_fr === c && (sizes.length === 0 || !size || v.size === size) && (v.stock === null || v.stock > 0))
+  const items: OrderItem[] = useMemo(() => {
+    if (!p) return []
+    if (variants.length === 0) {
+      const q = qtys[NO_VARIANT] ?? 0
+      return q > 0 ? [{ variant: null, quantity: q }] : []
+    }
+    return variants.filter((v) => (qtys[v.id] ?? 0) > 0).map((v) => ({ variant: v, quantity: qtys[v.id] }))
+  }, [p, variants, qtys])
 
   if (state === 'loading') {
     return (
@@ -108,43 +111,42 @@ export default function ProductPage() {
   const imgs = p.product_images ?? []
   const onSale = p.compare_at != null && p.compare_at > p.price
   const minQty = Math.max(1, p.min_quantity || 1)
-  const maxQty = Math.max(minQty, stockLeft != null ? Math.min(MAX_PER_LINE, stockLeft) : MAX_PER_LINE)
-  const typed = parseInt(qtyText, 10) || 0
-  const qty = Math.min(maxQty, Math.max(minQty, typed))
-  const qtyBad = typed < minQty || typed > maxQty
-  const soldOutAll = variants.length > 0 && variants.every((v) => v.stock !== null && v.stock <= 0)
+  const total = items.reduce((n, i) => n + i.quantity, 0)
+  const missing = Math.max(0, minQty - total)
+  const soldOutAll = variants.length > 0 && variants.every((v) => !inStock(v))
+  const needSize = sizes.length > 1 && hasColors && !size
+  const showMin = (touched || flash != null || total > 0) && total < minQty
 
-  function showFlash(kind: 'min' | 'max') {
-    setFlash((f) => ({ kind, n: (f?.n ?? 0) + 1 }))
+  function bump(max?: number) {
+    setFlash((f) => ({ n: (f?.n ?? 0) + 1, max }))
     window.clearTimeout(flashTimer.current)
     flashTimer.current = window.setTimeout(() => setFlash(null), 4000)
   }
 
-  function minus() {
-    if (qty <= minQty) { showFlash('min'); return }
-    setQtyText(String(qty - 1))
+  function setQty(key: string, q: number) {
+    setQtys((prev) => ({ ...prev, [key]: q }))
   }
-  function plus() {
-    if (qty >= maxQty) { showFlash('max'); return }
-    setQtyText(String(qty + 1))
-  }
-  function onQtyBlur() {
-    if (typed < minQty) showFlash('min')
-    else if (typed > maxQty) showFlash('max')
-    setQtyText(String(qty))
+
+  function pickSize(s: string) {
+    setSize(s)
+    // First size chosen and nothing picked yet: start on the first colour in stock.
+    if (total === 0 && p) {
+      const first = variants.find((v) => v.size === s && v.color_fr && inStock(v))
+      if (first) setQty(first.id, minQty)
+    }
   }
 
   // Everything the customer must settle above the form. Returns true when the
-  // order may go ahead; otherwise scrolls to the problem and explains it.
+  // order may go ahead; otherwise scrolls to the problem and says what it is.
   function checkChoices(): boolean {
     setTouched(true)
-    if (needsChoice || soldOut) {
+    if (needSize) {
       optsRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
       return false
     }
-    if (typed < minQty || typed > maxQty) {
-      showFlash(typed < minQty ? 'min' : 'max')
-      qtyRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    if (total < minQty || total > MAX_UNITS) {
+      bump()
+      rowsRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
       return false
     }
     return p!.is_active
@@ -155,17 +157,18 @@ export default function ProductPage() {
     document.getElementById('commande')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }
 
-  const flashText = flash
-    ? flash.kind === 'min'
-      ? t('p.minHit').replace('{n}', String(minQty))
-      : stockLeft != null && stockLeft < MAX_PER_LINE
-        ? t('p.maxStock').replace('{n}', String(maxQty))
-        : t('p.maxHit').replace('{n}', String(maxQty))
+  const minText = total === 0 && minQty === 1
+    ? t('p.pickQty')
+    : t('p.minTotal').replace('{n}', String(minQty)).replace('{k}', String(missing))
+  const msg =
+    total > MAX_UNITS ? t('p.maxTotal').replace('{n}', String(MAX_UNITS))
+    : flash?.max != null ? t('p.maxStock').replace('{n}', String(flash.max))
+    : showMin ? minText
     : ''
-  const liveText = !flash && qtyText !== '' && qtyBad
-    ? typed < minQty ? t('p.minHit').replace('{n}', String(minQty)) : t('p.maxHit').replace('{n}', String(maxQty))
-    : ''
-  const qtyMsg = flashText || liveText
+
+  const rowLabel = (v: Variant) => (hasColors ? pick(lang, v.color_fr, v.color_ar) : v.size) ?? ''
+  const sizeCount = (s: string) =>
+    variants.filter((v) => v.size === s).reduce((n, v) => n + (qtys[v.id] ?? 0), 0)
 
   return (
     <>
@@ -204,77 +207,88 @@ export default function ProductPage() {
 
           <hr className="seam" />
 
-          <div ref={optsRef} className="stack" style={{ ['--gap' as string]: '20px', scrollMarginTop: 90 }}>
-          {sizes.length > 0 && (
-            <div>
-              <span className="opt-label">{t('p.size')}</span>
-              <div className="opt-row">
-                {sizes.map((s2) => (
-                  <button
-                    key={s2}
-                    className={`chip ${size === s2 ? 'on' : ''}`}
-                    disabled={!sizeAvailable(s2)}
-                    onClick={() => setSize(s2)}
-                  >
-                    {s2}
-                  </button>
-                ))}
-              </div>
-              {touched && !size && <div className="err">{t('p.pickSize')}</div>}
-            </div>
-          )}
-
-          {colors.length > 0 && (
-            <div>
-              <span className="opt-label">{t('p.color')}</span>
-              <div className="opt-row">
-                {colors.map((v) => (
-                  <button
-                    key={v.color_fr!}
-                    className={`chip chip-color ${color === v.color_fr ? 'on' : ''}`}
-                    disabled={!colorAvailable(v.color_fr!)}
-                    onClick={() => setColor(v.color_fr)}
-                  >
-                    {v.color_hex && <i className="dot" style={{ background: v.color_hex }} />}
-                    {pick(lang, v.color_fr, v.color_ar)}
-                  </button>
-                ))}
-              </div>
-              {touched && !color && <div className="err">{t('p.pickColor')}</div>}
-            </div>
-          )}
-          {selected && soldOut && <div className="notice notice-bad">{t('p.out')}</div>}
-          </div>
-
           {minQty > 1 && (
             <div className="notice">{t('p.minQty').replace('{n}', String(minQty))}</div>
           )}
 
-          {stockLeft != null && stockLeft > 0 && stockLeft <= 5 && (
-            <div className="notice">{t('p.left')} : {stockLeft}</div>
+          {sizes.length > 0 && hasColors && (
+            <div ref={optsRef} style={{ scrollMarginTop: 90 }}>
+              <span className="opt-label">{t('p.size')}</span>
+              <div className="opt-row">
+                {sizes.map((s2) => {
+                  const n = sizeCount(s2)
+                  return (
+                    <button
+                      key={s2} type="button"
+                      className={`chip ${size === s2 ? 'on' : ''}`}
+                      disabled={!variants.some((v) => v.size === s2 && inStock(v))}
+                      onClick={() => pickSize(s2)}
+                    >
+                      {s2}{n > 0 && <b className="chip-n">{n}</b>}
+                    </button>
+                  )
+                })}
+              </div>
+              {touched && needSize && <div className="err">{t('p.pickSize')}</div>}
+            </div>
           )}
 
-          <div ref={qtyRef} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', scrollMarginTop: 90 }}>
-            <span className="opt-label" style={{ marginBottom: 0, width: '100%' }}>{t('p.qty')}</span>
-            <div className="qty">
-              <button type="button" className={qty <= minQty ? 'limit' : ''} onClick={minus} aria-label="-">−</button>
-              <input
-                className="qty-input" inputMode="numeric" pattern="[0-9]*" maxLength={3}
-                value={qtyText} aria-label={t('p.qty')}
-                onChange={(e) => setQtyText(e.target.value.replace(/\D/g, ''))}
-                onFocus={(e) => e.target.select()}
-                onBlur={onQtyBlur}
-              />
-              <button type="button" className={qty >= maxQty ? 'limit' : ''} onClick={plus} aria-label="+">+</button>
-            </div>
-            <button type="button" className="btn pdp-desktop-cta" style={{ flex: 1, minWidth: 200 }} onClick={goOrder} disabled={!p.is_active || soldOutAll}>
-              {soldOutAll ? t('p.out') : !p.is_active ? t('p.unavailable') : t('p.order')}
-            </button>
-            {qtyMsg && (
-              <div key={flash?.n ?? 'live'} className="notice notice-bad shake" role="alert" style={{ width: '100%' }}>
-                {qtyMsg}
+          <div ref={rowsRef} style={{ scrollMarginTop: 90 }}>
+            <span className="opt-label">
+              {variants.length === 0 ? t('p.qty') : hasColors ? t('p.colorQty') : t('p.sizeQty')}
+            </span>
+
+            {variants.length === 0 && (
+              <div className="qrow">
+                <span className="qrow-name" />
+                <Stepper
+                  value={qtys[NO_VARIANT] ?? 0} max={MAX_PER_LINE} label={t('p.qty')}
+                  onChange={(q) => setQty(NO_VARIANT, q)} onLimit={bump}
+                />
               </div>
             )}
+
+            {needSize && <p className="hint" style={{ margin: 0 }}>{t('p.pickSize')}</p>}
+
+            {rows.map((v) => {
+              const max = v.stock != null ? Math.min(MAX_PER_LINE, v.stock) : MAX_PER_LINE
+              const out = v.stock != null && v.stock <= 0
+              return (
+                <div key={v.id} className={`qrow ${out ? 'out' : ''}`}>
+                  <span className="qrow-name">
+                    {hasColors && v.color_hex && <i className="dot" style={{ background: v.color_hex }} />}
+                    {rowLabel(v)}
+                    {out && <em>{t('p.out')}</em>}
+                    {!out && v.stock != null && v.stock <= 5 && <em>{t('p.left')} : {v.stock}</em>}
+                  </span>
+                  {!out && (
+                    <Stepper
+                      value={qtys[v.id] ?? 0} max={max} label={rowLabel(v)}
+                      onChange={(q) => setQty(v.id, q)}
+                      onLimit={() => bump(max)}
+                    />
+                  )}
+                </div>
+              )
+            })}
+
+            <div className="qtotal">
+              <span>{total} {total > 1 ? t('p.pieces') : t('p.piece')}</span>
+              <b>{money(p.price * total, t('currency'))}</b>
+            </div>
+
+            {msg && (
+              <div key={flash?.n ?? 'live'} className="notice notice-bad shake" role="alert" style={{ marginTop: 10 }}>
+                {msg}
+              </div>
+            )}
+
+            <button
+              type="button" className="btn pdp-desktop-cta" style={{ width: '100%', marginTop: 14 }}
+              onClick={goOrder} disabled={!p.is_active || soldOutAll}
+            >
+              {soldOutAll ? t('p.out') : !p.is_active ? t('p.unavailable') : t('p.order')}
+            </button>
           </div>
 
           <hr className="seam" />
@@ -290,7 +304,7 @@ export default function ProductPage() {
       {p.is_active && !soldOutAll ? (
         <OrderSection
           onPastBuy={setPastBuy}
-          form={<OrderForm product={p} variant={selected} quantity={qty} beforeSubmit={checkChoices} />}
+          form={<OrderForm product={p} items={items} beforeSubmit={checkChoices} />}
         />
       ) : (
         <div className="wrap" style={{ paddingBottom: 60 }}>
@@ -299,12 +313,45 @@ export default function ProductPage() {
       )}
 
       <div className={`buybar ${pastBuy ? 'gone' : ''}`}>
-        <div className="p">{money(p.price * qty, t('currency'))}</div>
+        <div className="p">{money(p.price * total, t('currency'))}</div>
         <button type="button" className="btn" onClick={goOrder} disabled={!p.is_active || soldOutAll}>
           {soldOutAll ? t('p.out') : t('p.order')}
         </button>
       </div>
     </>
+  )
+}
+
+// − / number / +. The number can be typed (wholesale lots are too big to tap up to).
+// At the ceiling the + button stays tappable and reports it through onLimit,
+// so it never looks like it silently did nothing.
+function Stepper({
+  value, max, label, onChange, onLimit,
+}: { value: number; max: number; label: string; onChange: (q: number) => void; onLimit: () => void }) {
+  const [text, setText] = useState(String(value))
+  useEffect(() => {
+    if ((parseInt(text, 10) || 0) !== value) setText(String(value))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value])
+
+  return (
+    <div className="qty">
+      <button type="button" className={value <= 0 ? 'limit' : ''} aria-label={`− ${label}`}
+        onClick={() => onChange(Math.max(0, value - 1))}>−</button>
+      <input
+        className="qty-input" inputMode="numeric" pattern="[0-9]*" maxLength={3}
+        value={text} aria-label={label}
+        onChange={(e) => {
+          const n = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0
+          setText(e.target.value.replace(/\D/g, ''))
+          if (n > max) { onChange(max); onLimit() } else onChange(n)
+        }}
+        onFocus={(e) => e.target.select()}
+        onBlur={() => setText(String(value))}
+      />
+      <button type="button" className={value >= max ? 'limit' : ''} aria-label={`+ ${label}`}
+        onClick={() => { if (value >= max) onLimit(); else onChange(value + 1) }}>+</button>
+    </div>
   )
 }
 

@@ -203,3 +203,8 @@ rules in the `place_order` function inside `07_min_quantity.sql`.
 - Colour: first in-stock colour is pre-selected; size is pre-selected only if the product has a single size.
 - Quantity is an editable field. At the minimum or maximum the +/− buttons stay tappable and show an explanatory message (`p.minHit`, `p.maxHit`, `p.maxStock`) instead of silently doing nothing.
 - A customer who wants two different products places two orders (the database accepts several lines, the UI no longer offers it).
+
+## Update: minimum counts the product total
+- `sql/12_min_total.sql` (run LAST, after 11): the minimum quantity of a product is checked on the sum across all its colours/sizes in the order (8 red + 5 blue = 13 passes a minimum of 10). `place_order()` in 12 is now the authoritative one. Re-running 07/10/11 afterwards brings back the per-line rule: re-run 12.
+- Product page: one stepper per colour (or per size). With sizes AND colours: size buttons first, then one stepper per colour of that size; a small badge on each size shows how many pieces are already chosen. The order is sent as several lines.
+- Deploy order matters: run 12 in Supabase BEFORE (or right after) pushing the new site, otherwise a mixed-colour order below the minimum in one colour is refused by the old function.
